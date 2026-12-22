@@ -54,3 +54,44 @@ Both interactive HTML files are self-contained and use relative links to local t
   - `mockups/mockups.html?view=02` (Paper Writing Canvas)
   - `mockups/mockups.html?view=03` (Your 2026, Collected)
   - `mockups/mockups.html?view=04` (Obsidian Keepsake Share)
+
+## React Native app
+
+The app lives in `src/app` with shared drawing components in `src/components` and local journal storage and metrics in `src/lib`. It opens to the current month without an account. Entries are stored in SQLite on the device, and photos and recordings are stored in the app's document directory.
+
+### Run locally
+
+Use Node 24 LTS and install dependencies with `npm ci`.
+
+```sh
+npm run ios
+```
+
+For a native development build on the iOS Simulator, run `npx expo run:ios`. For Android, use `npx expo run:android` with an emulator or device configured. Start Metro with `npm start` after installing the development build. The speech recognition module requires a development build. On-device transcription depends on the installed language model and device support.
+
+### Checks
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npx expo-doctor
+```
+
+### Journal and sharing
+
+Tap a calendar day to write or edit an entry. Use the composer toolbar to attach a photo, record a memo, change mood, add tags, or insert a reflection prompt. Tap the timestamp to add a location and the highlighted-line control to choose a recap quote. Search includes memo transcripts.
+
+The bento icon opens the selected year's recap. Share recap opens the keepsake editor. Still exports are PNG images and moving exports are four-second GIF loops. Copy places a still image on the clipboard. Save requests photo-library access and Story opens the system share sheet with a portrait image. The home overflow offers a local journal export through the share sheet.
+
+Cloud sync is not configured. The exported JSON includes local media references, so it is not a portable media backup. Native permissions and speech availability should be tested on a physical device.
+
+### TestFlight releases
+
+Increment `expo.ios.buildNumber` in `app.json` before creating each release archive. After archiving, attach the matching React Native release symbols before uploading to App Store Connect.
+
+```sh
+scripts/attach-ios-symbols.sh /path/to/nib.xcarchive
+```
+
+The script downloads and caches the release dSYMs from Maven and verifies their UUIDs against the archived frameworks before attaching them. Upload the archive through Xcode Organizer or the App Store Connect export workflow.

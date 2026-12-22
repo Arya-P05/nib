@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "nib",
+    "slug": "nib",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.nib.journal",
+      "buildNumber": "2"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#F2F2F2",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "app.nib.journal"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-sqlite",
+      "expo-audio",
+      "expo-sharing",
+      "expo-speech-recognition",
+      "expo-asset",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow nib to access your photos.",
+          "savePhotosPermission": "Allow nib to save keepsakes to your photos."
+        }
+      ]
+    ],
+    "scheme": "nib"
+  }
+}

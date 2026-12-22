@@ -1,0 +1,65 @@
+export const inks = {
+  vermilion: { color: '#D55D1C', soft: '#E1AD91', label: 'energized' },
+  cobalt: { color: '#4B7CF0', soft: '#8DA5E0', label: 'calm' },
+  emerald: { color: '#1C926D', soft: '#7EB9A7', label: 'grounded' },
+  magenta: { color: '#E521A8', soft: '#E391CD', label: 'joyful' },
+  marigold: { color: '#E7B429', soft: '#E7D295', label: 'warm' },
+  violet: { color: '#9367F1', soft: '#B097E5', label: 'reflective' },
+} as const;
+export type Ink = keyof typeof inks;
+export const inkKeys = Object.keys(inks) as Ink[];
+export type VoiceMemo = { id: string; uri: string; durationMs: number; waveform: number[]; caption: string; transcript?: string };
+export type PhotoAttachment = { id: string; uri: string; note: string; tags: string[] };
+export type Entry = {
+  id: string; dateISO: string; createdAt: string; updatedAt: string; moodInk: Ink;
+  title: string; body: string; tags: string[]; locationLabel?: string;
+  voiceMemos: VoiceMemo[]; attachments: PhotoAttachment[]; highlightQuote?: string;
+};
+export const paper = '#F2F2F2';
+export const charcoal = '#282828';
+export const muted = '#9D9D9D';
+export const words = (s: string) => s.trim() ? s.trim().split(/\s+/).length : 0;
+export const dateKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+export const parseDate = (s: string) => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d, 12); };
+export const today = () => dateKey(new Date());
+export const id = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2,10)}`;
+export function newEntry(dateISO: string): Entry {
+  const now = new Date().toISOString();
+  return { id: id(), dateISO, createdAt: now, updatedAt: now, moodInk: 'cobalt', title: '', body: '', tags: [], voiceMemos: [], attachments: [] };
+}
+export function displayDate(s: string) {
+  return parseDate(s).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+export function monthDays(d: Date) {
+  const first = new Date(d.getFullYear(), d.getMonth(), 1, 12);
+  const count = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+  return { offset: first.getDay(), days: Array.from({length: count}, (_,i) => dateKey(new Date(d.getFullYear(),d.getMonth(),i+1,12))) };
+}
+export function yearMetrics(entries: Entry[], year: number) {
+  const list = entries.filter(e => e.dateISO.startsWith(String(year)));
+  const dates = [...new Set(list.map(e => e.dateISO))].sort();
+  let streak = 0, run = 0, prev = '';
+  for (const day of dates) {
+    const next = prev ? parseDate(prev) : null;
+    if (next) next.setDate(next.getDate()+1);
+    run = next && dateKey(next) === day ? run+1 : 1;
+    streak = Math.max(streak, run); prev = day;
+  }
+  const months = Array.from({length:12}, (_,i) => list.filter(e => parseDate(e.dateISO).getMonth() === i).length);
+  const weekdays = Array.from({length:7}, (_,i) => list.filter(e => parseDate(e.dateISO).getDay() === i).length);
+  const moods = inkKeys.map(k => list.filter(e => e.moodInk === k).length);
+  const tags = new Map<string,number>();
+  list.forEach(e => e.tags.forEach(t => tags.set(t,(tags.get(t) ?? 0)+1)));
+  const themes = [...tags].sort((a,b) => b[1]-a[1]).map(([t]) => t);
+  const lengths = list.map(e => words(e.body));
+  const longest = [...list].sort((a,b) => words(b.body)-words(a.body))[0];
+  const hours = list.map(e => new Date(e.createdAt).getHours());
+  const periods = [0,0,0,0];
+  hours.forEach(h => periods[Math.floor(((h+3)%24)/6)]++);
+  const maxIndex = (a: number[]) => a.indexOf(Math.max(...a));
+  return { list, days: dates.length, months, weekdays, moods, themes, streak, longest,
+    average: lengths.length ? Math.round(lengths.reduce((a,b)=>a+b,0)/lengths.length) : 0,
+    favourite: list.length ? ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][maxIndex(weekdays)] : '—',
+    dominant: list.length ? inks[inkKeys[maxIndex(moods)]].label : '—',
+    when: list.length ? ['Late nights','Mornings','Afternoons','Evenings'][maxIndex(periods)] : '—', hours };
+}
