@@ -3,7 +3,7 @@ export const inks = {
   cobalt: { color: '#4B7CF0', soft: '#8DA5E0', label: 'calm' },
   emerald: { color: '#1C926D', soft: '#7EB9A7', label: 'grounded' },
   magenta: { color: '#E521A8', soft: '#E391CD', label: 'joyful' },
-  marigold: { color: '#E7B429', soft: '#E7D295', label: 'warm' },
+  marigold: { color: '#E7B429', soft: '#B58716', label: 'warm' },
   violet: { color: '#9367F1', soft: '#B097E5', label: 'reflective' },
 } as const;
 export type Ink = keyof typeof inks;
@@ -35,6 +35,10 @@ export function monthDays(d: Date) {
   const count = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
   return { offset: first.getDay(), days: Array.from({length: count}, (_,i) => dateKey(new Date(d.getFullYear(),d.getMonth(),i+1,12))) };
 }
+export function collectQuotes(list: Entry[]): string[] {
+  const raw = list.flatMap((e) => [e.highlightQuote ?? '', ...e.body.split(/\n+/)]);
+  return [...new Set(raw.map((s) => s.trim()).filter(Boolean))];
+}
 export function yearMetrics(entries: Entry[], year: number) {
   const list = entries.filter(e => e.dateISO.startsWith(String(year)));
   const dates = [...new Set(list.map(e => e.dateISO))].sort();
@@ -63,3 +67,4 @@ export function yearMetrics(entries: Entry[], year: number) {
     dominant: list.length ? inks[inkKeys[maxIndex(moods)]].label : '—',
     when: list.length ? ['Late nights','Mornings','Afternoons','Evenings'][maxIndex(periods)] : '—', hours };
 }
+
