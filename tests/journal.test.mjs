@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dateKey, monthDays, newEntry, yearMetrics, words } from '../src/lib/journal.ts';
+import { collectQuotes, dateKey, inks, monthDays, newEntry, yearMetrics, words } from '../src/lib/journal.ts';
 
 test('calendar aligns Sunday-first and handles leap years', () => {
   const feb = monthDays(new Date(2024, 1, 12, 12));
@@ -37,3 +37,14 @@ test('empty years have zero metrics', () => {
   assert.equal(m.streak,0);
   assert.equal(m.favourite,'—');
 });
+
+test('collectQuotes trims and deduplicates highlighted and body lines', () => {
+  const e1 = {
+    ...newEntry('2026-12-10'),
+    highlightQuote: '  Quiet evening walk. ',
+    body: 'Quiet evening walk.\n\nRead two chapters.\nRead two chapters.',
+  };
+  assert.deepEqual(collectQuotes([e1]), ['Quiet evening walk.', 'Read two chapters.']);
+  assert.equal(inks.marigold.soft, '#B58716');
+});
+
