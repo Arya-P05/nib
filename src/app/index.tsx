@@ -79,7 +79,7 @@ export default function Home() {
 
         <ScrollView
           style={{ flex: 1 }}
-          contentContainerStyle={{ paddingTop: Math.min(34, width * 0.085), paddingBottom: 24 }}
+          contentContainerStyle={{ paddingTop: period === 'y' ? 12 : Math.min(34, width * 0.085), paddingBottom: 20 }}
           keyboardShouldPersistTaps="handled"
         >
           <View style={{ alignItems: 'center' }}>
@@ -137,7 +137,7 @@ export default function Home() {
           )}
 
           {period === 'y' && (
-            <View style={{ marginTop: 22, gap: 4 }}>
+            <View style={{ marginTop: 14, gap: 1 }}>
               {Array.from({ length: 12 }, (_, i) => {
                 const key = `${year}-${String(i + 1).padStart(2, '0')}`;
                 const isFuture = key > current.slice(0, 7);
@@ -159,8 +159,8 @@ export default function Home() {
                       justifyContent: 'space-between',
                       alignItems: 'center',
                       paddingHorizontal: 12,
-                      paddingVertical: 5,
-                      minHeight: 36,
+                      paddingVertical: 2,
+                      minHeight: 30,
                       opacity: dimmed ? 0.42 : 1,
                     }}
                   >
