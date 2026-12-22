@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>nib — Hand-Drawn Journaling App Mockups</title>
+<link rel="stylesheet" href="../design-system/tokens.css" />
+<style>
+  @font-face {
+    font-family: "Schoolbell";
+    src: url("../design-system/fonts/Schoolbell-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "Mona Sans";
+    src: url("../design-system/fonts/MonaSans.ttf") format("truetype");
+    font-weight: 200 900;
+    font-style: normal;
+    font-display: block;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html, body {
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    overflow-x: hidden;
+  }
+
+  /* View routing for crisp headless rendering */
+  .view-stage { display: none; }
+  body.view-overview #stage-overview { display: flex; }
+  body.view-01 #stage-01 { display: flex; }
+  body.view-02 #stage-02 { display: flex; }
+  body.view-03 #stage-03 { display: flex; }
+  body.view-04 #stage-04 { display: flex; }
+  body.view-all .view-stage { display: flex; margin-bottom: 48px; }
+
+  /* Single screen render stage: exact 393x852 */
+  .mobile-stage {
+    width: 393px;
+    height: 852px;
+    background: var(--bg-canvas);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Phone screen internal layout (393x852 native iOS) */
+  .screen {
+    width: 393px;
+    height: 852px;
+    background: var(--bg-canvas);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    color: var(--text-primary);
+  }
+
+  /* Status bar */
+  .status-bar {
+    height: 48px;
+    padding: 16px 26px 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .status-time {
+    font-family: var(--font-display);
+    font-size: 16px;
+    letter-spacing: 0.02em;
+    color: var(--text-primary);
+  }
+
+  /* Top nav bar */
+  .top-nav {
+    height: 44px;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .top-nav-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .nav-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    color: var(--text-primary);
+    letter-spacing: 0.01em;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  /* Home indicator */
+  .home-indicator {
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding-bottom: 4px;
+  }
+  .home-pill {
+    width: 132px;
+    height: 4.5px;
+    border-radius: 999px;
+    background: rgba(40, 40, 40, 0.18);
+  }
+
+  /* Parenthesis CTA button */
+  .paren-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-size: 19px;
+    color: var(--text-primary);
+    background: transparent;
+    border: none;
+    line-height: 1;
+    letter-spacing: 0.01em;
+  }
+  .paren-btn.compact {
+    gap: 6px;
+    font-size: 16px;
+  }
+  .paren-btn.micro {
+    gap: 5px;
+    font-size: 15px;
+  }
+
+  /* Wobbly frame container */
+  .wobbly-box {
+    position: relative;
+    background: transparent;
+  }
+  .wobbly-box > .frame-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  /* =========================================================
+     SCREEN 01: MONTHLY DIARY HOME
+     ========================================================= */
+  .s1-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 24px 0 24px;
+  }
+  .s1-hero-wrap {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .s1-hero-unit {
+    font-family: var(--font-display);
+    font-size: 22px;
+    color: var(--text-muted);
+    transform: translateY(-4px);
+  }
+  .s1-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 14px;
+    font-family: var(--font-display);
+    font-size: 15px;
+    color: var(--text-primary);
+  }
+  .s1-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Mood Dot Calendar */
+  .s1-calendar {
+    width: 100%;
+    max-width: 316px;
+    margin-top: 46px;
+  }
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 15px;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    row-gap: 24px;
+    place-items: center;
+  }
+  .cal-cell {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .s1-bottom {
+    margin-top: auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 22px;
+  }
+  .period-row {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    font-family: var(--font-display);
+    font-size: 19px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .period-row .active {
+    color: var(--text-primary);
+  }
+  .date-stepper {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--font-display);
+    font-size: 15.5px;
+    color: var(--text-primary);
+    margin-bottom: 30px;
+  }
+  .date-stepper .step-arrow {
+    color: var(--text-primary);
+    font-size: 17px;
+  }
+  .date-stepper .step-arrow.disabled {
+    color: var(--z-paper-500);
+  }
+  .date-stepper-mid {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  /* =========================================================
+     SCREEN 02: PAPER WRITING CANVAS
+     ========================================================= */
+  .s2-mood-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 8px 20px 14px 20px;
+    flex-shrink: 0;
+  }
+  .mood-dot-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .mood-label-inline {
+    font-family: var(--font-display);
+    font-size: 13px;
+    color: var(--z-cobalt-300);
+    margin-left: 2px;
+  }
+
+  .s2-page {
+    flex: 1;
+    padding: 14px 28px 12px 28px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .s2-entry-title {
+    font-family: var(--font-display);
+    font-size: 27px;
+    line-height: 1.18;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+  .s2-entry-meta {
+    font-family: var(--font-display);
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .s2-prose {
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    line-height: 1.66;
+    color: var(--text-primary);
+    font-weight: 400;
+  }
+  .s2-prose p + p {
+    margin-top: 14px;
+  }
+
+  /* Voice note squiggle card */
+  .s2-voice-card {
+    margin-top: 22px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .s2-voice-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+  .s2-voice-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .s2-voice-dur {
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    color: var(--z-cobalt-500);
+    flex-shrink: 0;
+  }
+  .s2-voice-caption {
+    font-family: var(--font-display);
+    font-size: 12px;
+    color: var(--z-cobalt-300);
+  }
+
+  /* Taped sketch photo frame */
+  .s2-photo-wrap {
+    margin-top: 22px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .s2-taped-frame {
+    width: 176px;
+    padding: 8px 8px 22px 8px;
+    background: var(--z-paper-200);
+    border: 1.25px solid rgba(40, 40, 40, 0.14);
+    border-radius: 3px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    transform: rotate(-1.4deg);
+    position: relative;
+  }
+  .s2-tape {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%) rotate(1.8deg);
+    width: 54px;
+    height: 15px;
+    background: rgba(229, 229, 229, 0.85);
+    border: 1px solid rgba(40, 40, 40, 0.1);
+  }
+  .s2-photo-caption {
+    font-family: var(--font-display);
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    text-align: center;
+    margin-top: 6px;
+  }
+  .s2-margin-note {
+    flex: 1;
+    padding-top: 14px;
+    font-family: var(--font-display);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text-muted);
+  }
+  .s2-tag-chip {
+    display: inline-block;
+    margin-top: 10px;
+    font-family: var(--font-display);
+    font-size: 12.5px;
+    color: var(--z-emerald-500);
+  }
+
+  /* Quiet bottom icon strip */
+  .s2-toolbar {
+    height: 52px;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--border-hairline);
+    flex-shrink: 0;
+  }
+  .s2-tool-btn {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .s2-tool-active-dot {
+    position: absolute;
+    bottom: 2px;
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 50%;
+    background: var(--z-cobalt-500);
+  }
+
+  /* =========================================================
+     SCREEN 03: YEAR COLLECTED (3x3 WOBBLY BENTO)
+     ========================================================= */
+  .s3-title {
+    font-family: var(--font-display);
+    font-size: 30px;
+    line-height: 1.15;
+    text-align: center;
+    color: var(--text-primary);
+    margin: 2px 0 18px 0;
+  }
+  .s3-grid {
+    padding: 0 18px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    flex: 1;
+    align-content: start;
+  }
+  .bento-tile {
+    height: 170px;
+    padding: 10px 9px 8px 9px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .bento-head {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .bento-eyebrow {
+    font-family: var(--font-display);
+    font-size: 10.5px;
+    line-height: 1.2;
+  }
+  .bento-stat {
+    font-family: var(--font-display);
+    font-size: 15px;
+    line-height: 1.15;
+  }
+  .bento-viz {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    padding-top: 4px;
+  }
+  .s3-footer {
+    margin-top: auto;
+    padding: 14px 0 20px 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* =========================================================
+     SCREEN 04: OBSIDIAN KEEPSAKE SHARE CARD
+     ========================================================= */
+  .s4-body {
+    flex: 1;
+    padding: 6px 22px 0 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .obsidian-card {
+    width: 100%;
+    flex: 1;
+    max-height: 586px;
+    background: var(--z-ink-900);
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14);
+    padding: 24px 22px 20px 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--z-ink-50);
+  }
+  .obs-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-display);
+    font-size: 14.5px;
+    color: var(--z-ink-50);
+    opacity: 0.92;
+  }
+  .obs-hero {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 14px;
+  }
+  .obs-unit {
+    font-family: var(--font-display);
+    font-size: 19px;
+    color: var(--z-ink-400);
+    transform: translateY(-3px);
+  }
+  .obs-quote {
+    font-family: var(--font-display);
+    font-size: 14px;
+    color: rgba(247, 245, 240, 0.78);
+    text-align: center;
+    margin-top: 10px;
+    letter-spacing: 0.01em;
+  }
+  .obs-tapestry {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 10px;
+  }
+  .obs-year {
+    font-family: var(--font-display);
+    font-size: 12px;
+    color: rgba(247, 245, 240, 0.42);
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+  }
+
+  /* Share Card Style & Export Dock */
+  .s4-dock {
+    width: 100%;
+    padding: 22px 6px 14px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .dock-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .dock-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .dock-label {
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    color: var(--text-muted);
+    margin-right: 2px;
+  }
+  .dock-circle {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+  }
+  .dock-square {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+  }
+  .dock-checker {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    border: 1.25px solid var(--z-paper-500);
+    background-image:
+      linear-gradient(45deg, #d8d8d8 25%, transparent 25%),
+      linear-gradient(-45deg, #d8d8d8 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #d8d8d8 75%),
+      linear-gradient(-45deg, transparent 75%, #d8d8d8 75%);
+    background-size: 8px 8px;
+    background-position: 0 0, 0 4px, 4px -4px, -4px 0px;
+  }
+  .dock-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--font-display);
+    font-size: 16px;
+  }
+  .dock-export-icons {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  /* =========================================================
+     STUDIO OVERVIEW BOARD (1680x980)
+     ========================================================= */
+  #stage-overview {
+    width: 1680px;
+    height: 980px;
+    background: var(--bg-canvas);
+    padding: 36px 46px 32px 46px;
+    flex-direction: column;
+  }
+  .ov-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .ov-brand-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ov-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-size: 16px;
+    color: var(--text-primary);
+  }
+  .ov-title {
+    font-family: var(--font-display);
+    font-size: 34px;
+    line-height: 1.08;
+    color: var(--text-primary);
+  }
+  .ov-sub {
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    color: var(--text-secondary);
+  }
+  .ov-right {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .ov-icons-pair {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .app-icon-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .app-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .app-icon.paper {
+    background: var(--z-paper-300);
+    border: 1.25px solid var(--z-paper-500);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+  }
+  .app-icon.obsidian {
+    background: var(--z-ink-900);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+  }
+  .app-icon-label {
+    font-family: var(--font-display);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .ov-meta-col {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.65;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+  }
+
+  .ov-phones {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px;
+    align-items: center;
+    justify-items: center;
+    padding-top: 22px;
+  }
+  .ov-phone-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .phone-shell {
+    width: 342px;
+    height: 741px;
+    border-radius: 42px;
+    background: var(--bg-canvas);
+    border: 1.25px solid rgba(40, 40, 40, 0.11);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+    position: relative;
+  }
+  .phone-scale {
+    width: 393px;
+    height: 852px;
+    transform: scale(0.8702);
+    transform-origin: top left;
+  }
+  .ov-caption {
+    text-align: center;
+  }
+  .ov-cap-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    color: var(--text-primary);
+  }
+  .ov-cap-sub {
+    font-family: var(--font-body);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+</style>
+</head>
+<body class="view-all">
+
+<!-- =========================================================
+     STUDIO OVERVIEW BOARD (1680x980)
+     ========================================================= -->
+<div id="stage-overview" class="view-stage">
+  <div class="ov-header">
+    <div class="ov-brand-block">
+      <div class="ov-kicker">
+        <span data-icon="nib-mark" data-size="22" data-color="#282828"></span>
+        <span>nib</span>
+      </div>
+      <div class="ov-title">Hand-Drawn Journaling App — 4-Screen Concept</div>
+      <div class="ov-sub">Built natively on the ZaoKa Hand-Drawn Design System: matte #F2F2F2 paper, #282828 charcoal ink, six felt-tip mood markers, and organic 1.75px strokes.</div>
+    </div>
+    <div class="ov-right">
+      <div class="ov-icons-pair">
+        <div class="app-icon-wrap">
+          <div class="app-icon paper" data-app-icon="paper"></div>
+          <div class="app-icon-label">Paper Light</div>
+        </div>
+        <div class="app-icon-wrap">
+          <div class="app-icon obsidian" data-app-icon="obsidian"></div>
+          <div class="app-icon-label">Obsidian</div>
+        </div>
+      </div>
+      <div class="ov-meta-col">
+        VIEWPORT: 393×852 iOS (@2X)<br />
+        TOKENS: ZAOKA / TOKENS.CSS<br />
+        TYPE: SCHOOLBELL + MONA SANS<br />
+        STROKE: 1.75PX UI · 4.5PX HERO
+      </div>
+    </div>
+  </div>
+  <div class="ov-phones">
+    <div class="ov-phone-col">
+      <div class="phone-shell"><div class="phone-scale" data-clone="tpl-01"></div></div>
+      <div class="ov-caption">
+        <div class="ov-cap-title">01 · Monthly Diary Home</div>
+        <div class="ov-cap-sub">Mood Dot Calendar · Polyline Streak · ( Write today )</div>
+      </div>
+    </div>
+    <div class="ov-phone-col">
+      <div class="phone-shell"><div class="phone-scale" data-clone="tpl-02"></div></div>
+      <div class="ov-caption">
+        <div class="ov-cap-title">02 · Paper Writing Canvas</div>
+        <div class="ov-cap-sub">6 Felt-Tip Mood Inks · Voice Squiggle · Taped Sketch</div>
+      </div>
+    </div>
+    <div class="ov-phone-col">
+      <div class="phone-shell"><div class="phone-scale" data-clone="tpl-03"></div></div>
+      <div class="ov-caption">
+        <div class="ov-cap-title">03 · Your 2026, Collected</div>
+        <div class="ov-cap-sub">3×3 Wobbly Bento · 9 Bespoke Micro Data Viz</div>
+      </div>
+    </div>
+    <div class="ov-phone-col">
+      <div class="phone-shell"><div class="phone-scale" data-clone="tpl-04"></div></div>
+      <div class="ov-caption">
+        <div class="ov-cap-title">04 · Obsidian Keepsake Share</div>
+        <div class="ov-cap-sub">#171717 Dark Card · Marigold Tapestry · Export Dock</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     INDIVIDUAL MOBILE RENDER STAGES (393x852)
+     ========================================================= -->
+<div id="stage-01" class="view-stage mobile-stage" data-clone="tpl-01"></div>
+<div id="stage-02" class="view-stage mobile-stage" data-clone="tpl-02"></div>
+<div id="stage-03" class="view-stage mobile-stage" data-clone="tpl-03"></div>
+<div id="stage-04" class="view-stage mobile-stage" data-clone="tpl-04"></div>
+
+<!-- =========================================================
+     TEMPLATES FOR THE 4 SCREENS
+     ========================================================= -->
+
+<!-- SCREEN 01: MONTHLY DIARY HOME -->
+<template id="tpl-01">
+  <div class="screen">
+    <div class="status-bar">
+      <span class="status-time">10:24</span>
+      <span data-icon="battery" data-size="40"></span>
+    </div>
+    <div class="top-nav">
+      <span data-icon="bento" data-size="22"></span>
+      <div class="top-nav-right">
+        <span data-icon="search" data-size="21" data-color="#282828"></span>
+        <span data-icon="more" data-size="21" data-color="#282828"></span>
+      </div>
+    </div>
+
+    <div class="s1-body">
+      <div class="s1-hero-wrap">
+        <div data-polyline="18" data-height="74" data-colors="#d55d1c,#1c926d"></div>
+        <span class="s1-hero-unit">days</span>
+      </div>
+      <div class="s1-meta-row">
+        <span class="s1-meta-item">
+          <span data-icon="hash" data-size="15" data-color="#d55d1c"></span>
+          <span>18 entries</span>
+        </span>
+        <span class="s1-meta-item">
+          <span data-icon="feather" data-size="15" data-color="#d55d1c"></span>
+          <span>4,820 words</span>
+        </span>
+      </div>
+
+      <div class="s1-calendar">
+        <div class="cal-weekdays">
+          <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+        </div>
+        <div class="cal-grid" data-mood-calendar="2026-12"></div>
+      </div>
+
+      <div class="s1-bottom">
+        <div class="period-row">
+          <span>d</span>
+          <span class="active">m</span>
+          <span>y</span>
+        </div>
+        <div class="date-stepper">
+          <span class="step-arrow">&lt;</span>
+          <span class="date-stepper-mid">
+            <span data-icon="calendar" data-size="16" data-color="#d55d1c"></span>
+            <span>2026/12</span>
+          </span>
+          <span class="step-arrow disabled">&gt;</span>
+        </div>
+        <div class="paren-btn">
+          <span data-bracket="left" data-h="30"></span>
+          <span>Write today</span>
+          <span data-bracket="right" data-h="30"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-indicator"><div class="home-pill"></div></div>
+  </div>
+</template>
+
+<!-- SCREEN 02: PAPER WRITING CANVAS -->
+<template id="tpl-02">
+  <div class="screen">
+    <div class="status-bar">
+      <span class="status-time">10:28</span>
+      <span data-icon="battery" data-size="40"></span>
+    </div>
+    <div class="top-nav">
+      <span data-icon="back" data-size="22" data-color="#282828"></span>
+      <span class="nav-title">Tue, Dec 22</span>
+      <div class="paren-btn compact">
+        <span data-bracket="left" data-h="24"></span>
+        <span>Done</span>
+        <span data-bracket="right" data-h="24"></span>
+      </div>
+    </div>
+
+    <div class="s2-mood-bar">
+      <span data-ink-dot="#d55d1c" data-r="5.5"></span>
+      <span class="mood-dot-wrap">
+        <span data-bracket="left" data-h="20"></span>
+        <span data-ink-dot="#4b7cf0" data-r="6"></span>
+        <span data-bracket="right" data-h="20"></span>
+      </span>
+      <span data-ink-dot="#1c926d" data-r="5.5"></span>
+      <span data-ink-dot="#e521a8" data-r="5.5"></span>
+      <span data-ink-dot="#e7b429" data-r="5.5"></span>
+      <span data-ink-dot="#9367f1" data-r="5.5"></span>
+      <span class="mood-label-inline">calm</span>
+    </div>
+
+    <div class="s2-page">
+      <div class="s2-entry-title">Late coffee before the flight</div>
+      <div class="s2-entry-meta">
+        <span>10:24 pm</span>
+        <span>·</span>
+        <span>San Francisco</span>
+      </div>
+
+      <div class="s2-prose">
+        <p>Packed almost everything except the book I actually want to read on the plane. Walked down to the corner for a decaf cortado while the fog sat low over the streetlights.</p>
+        <p>Funny how the last night before a long trip slows down on its own. Spent twenty quiet minutes sketching ideas for next year in the margin instead of checking email.</p>
+      </div>
+
+      <!-- Sketched voice-note squiggle waveform -->
+      <div class="wobbly-box s2-voice-card" data-wobbly="#4b7cf0">
+        <span data-icon="play-cobalt" data-size="20"></span>
+        <div class="s2-voice-meta">
+          <div class="s2-voice-top">
+            <span data-voice-wave="cobalt"></span>
+            <span class="s2-voice-dur">0:42</span>
+          </div>
+          <div class="s2-voice-caption">Voice memo · "note to self for Jan"</div>
+        </div>
+      </div>
+
+      <!-- Taped sketch photo frame + quiet margin tag -->
+      <div class="s2-photo-wrap">
+        <div class="s2-taped-frame">
+          <div class="s2-tape"></div>
+          <div data-sketch-photo="cortado"></div>
+          <div class="s2-photo-caption">24th St · 9:40 pm</div>
+        </div>
+        <div class="s2-margin-note">
+          Remember to bring the pocket notebook on the train too.
+          <div class="s2-tag-chip">#travel  #late-nights</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s2-toolbar">
+      <div class="s2-tool-btn"><span data-icon="photo" data-size="21" data-color="#282828"></span></div>
+      <div class="s2-tool-btn"><span data-icon="mic" data-size="21" data-color="#4b7cf0"></span><span class="s2-tool-active-dot"></span></div>
+      <div class="s2-tool-btn"><span data-icon="inkdrop" data-size="21" data-color="#282828"></span></div>
+      <div class="s2-tool-btn"><span data-icon="hash" data-size="19" data-color="#282828"></span></div>
+      <div class="s2-tool-btn"><span data-icon="spark" data-size="21" data-color="#282828"></span></div>
+    </div>
+
+    <div class="home-indicator"><div class="home-pill"></div></div>
+  </div>
+</template>
+
+<!-- SCREEN 03: YEAR COLLECTED (3x3 BENTO) -->
+<template id="tpl-03">
+  <div class="screen">
+    <div class="status-bar">
+      <span class="status-time">10:31</span>
+      <span data-icon="battery" data-size="40"></span>
+    </div>
+    <div class="top-nav">
+      <span></span>
+      <span data-icon="close" data-size="21" data-color="#282828"></span>
+    </div>
+
+    <div class="s3-title">Your 2026, collected.</div>
+
+    <div class="s3-grid">
+      <!-- 1. Entries (Vermilion) -->
+      <div class="wobbly-box bento-tile" data-wobbly="#d55d1c">
+        <div class="bento-head">
+          <div class="bento-eyebrow" style="color:#e1ad91;">Entries</div>
+          <div class="bento-stat" style="color:#d55d1c;">142 entries</div>
+        </div>
+        <div class="bento-viz" data-viz="entries-bars"></div>
+      </div>
+
+      <!-- 2. Moods (Cobalt) -->
+      <div class="wobbly-box bento-tile" data-wobbly="#4b7cf0">
+        <div class="bento-head">
+          <div class="bento-eyebrow" style="color:#8da5e0;">Moods</div>
+          <div class="bento-stat" style="color:#4b7cf0;">Mostly calm</div>
+        </div>
+        <div class="bento-viz" data-viz="moods-mosaic"></div>
+      </div>
+
+      <!-- 3. Top themes (Emerald) -->
+      <div class="wobbly-box bento-tile" data-wobbly="#1c926d">
+        <div class="bento-head">
+          <div class="bento-eyebrow" style="color:#7eb9a7;">Top themes</div>
+          <div class="bento-stat" style="color:#1c926d;">Travel &amp; books</div>
+        </div>
+        <div class="bento-viz" data-viz="themes-cluster"></div>
+      </div>
+
+      <!-- 4. Days active (Magenta) -->
+      <div class="wobbly-box bento-tile" data-wobbly="#e521a8">
+        <div class="bento-head">
+          <div class="bento-eyebrow" style="color:#e391cd;">Days active</div>
+          <div class="bento-stat" style="color:#e521a8;">118 days</div>
+        </div>
+        <div class="bento-viz" data-viz="days-blobs"></div>
+      </div>
+
+      <!-- 5. When you write (Marigold) -->
+      <div class="wobbly-box bento-tile" data-wobbly="#e7b429">
+        <div class="bento-head">
+          <div class="bento-eyebrow" style="color:#e7d295;">When you write</div>
+          <div class="bento-stat" style="color:#e7b429;">Late nights</div>
+        </div>
+        <div class="bento-viz" data-viz="write-clock"></div>
+      </div>
+
+      <!-- 6. Favourite day (Violet) -->
+      <div class="wobbly-box bento-tile" data-wobbly="#9367f1">
+        <div class="bento-head">
+          <div class="bento-eyebrow" style="color:#b097e5;">Favourite day</div>
+          <div class="bento-stat" style="color:#9367f1;">Sundays</div>
+        </div>
+        <div class="bento-viz" data-viz="fav-day"></div>
+      </div>
+
+      <!-- 7. Longest streak (Cobalt) -->
+      <div class="wobbly-box bento-tile" data-wobbly="#4b7cf0">
+        <div class="bento-head">
+          <div class="bento-eyebrow" style="color:#8da5e0;">Longest streak</div>
+          <div class="bento-stat" style="color:#4b7cf0;">23 days</div>
+        </div>
+        <div class="bento-viz" data-viz="streak-matrix"></div>
+      </div>
+
+      <!-- 8. Longest entry (Emerald) -->
+      <div class="wobbly-box bento-tile" data-wobbly="#1c926d">
+        <div class="bento-head">
+          <div class="bento-eyebrow" style="color:#7eb9a7;">Longest entry</div>
+          <div class="bento-stat" style="color:#1c926d;">1,240 words</div>
+        </div>
+        <div class="bento-viz" data-viz="longest-page"></div>
+      </div>
+
+      <!-- 9. Average length (Violet) -->
+      <div class="wobbly-box bento-tile" data-wobbly="#9367f1">
+        <div class="bento-head">
+          <div class="bento-eyebrow" style="color:#b097e5;">Average length</div>
+          <div class="bento-stat" style="color:#9367f1;">340 words</div>
+        </div>
+        <div class="bento-viz" data-viz="avg-bars"></div>
+      </div>
+    </div>
+
+    <div class="s3-footer">
+      <div class="paren-btn">
+        <span data-bracket="left" data-h="30"></span>
+        <span>Share recap</span>
+        <span data-bracket="right" data-h="30"></span>
+      </div>
+    </div>
+
+    <div class="home-indicator"><div class="home-pill"></div></div>
+  </div>
+</template>
+
+<!-- SCREEN 04: OBSIDIAN KEEPSAKE SHARE CARD -->
+<template id="tpl-04">
+  <div class="screen">
+    <div class="status-bar">
+      <span class="status-time">10:33</span>
+      <span data-icon="battery" data-size="40"></span>
+    </div>
+    <div class="top-nav">
+      <span></span>
+      <span data-icon="close" data-size="21" data-color="#282828"></span>
+    </div>
+
+    <div class="s4-body">
+      <div class="obsidian-card">
+        <div class="obs-brand">
+          <span data-icon="nib-mark" data-size="18" data-color="#f7f5f0"></span>
+          <span>nib</span>
+        </div>
+        <div class="obs-hero">
+          <div data-polyline="142" data-height="66" data-colors="#4b7cf0,#26bb6e,#f318b2"></div>
+          <span class="obs-unit">days</span>
+        </div>
+        <div class="obs-quote">"Every small evening worth remembering."</div>
+        <div class="obs-tapestry" data-tapestry="obsidian"></div>
+        <div class="obs-year">2026</div>
+      </div>
+
+      <div class="s4-dock">
+        <div class="dock-row">
+          <div class="dock-group">
+            <span class="dock-label">Ink:</span>
+            <span class="paren-btn micro">
+              <span data-bracket="left" data-h="24"></span>
+              <span data-icon="flower" data-size="18"></span>
+              <span data-bracket="right" data-h="24"></span>
+            </span>
+            <span class="dock-circle" style="background:#282828;"></span>
+            <span class="dock-circle" style="background:#f2f2f2;border:1.5px solid #c9c9c9;"></span>
+          </div>
+          <div class="dock-group">
+            <span class="dock-label">Canvas:</span>
+            <span class="paren-btn micro">
+              <span data-bracket="left" data-h="24"></span>
+              <span class="dock-square" style="background:#171717;"></span>
+              <span data-bracket="right" data-h="24"></span>
+            </span>
+            <span class="dock-square" style="background:#fafafa;border:1.5px solid #d6d6d6;"></span>
+            <span class="dock-checker"></span>
+          </div>
+        </div>
+
+        <div class="dock-row">
+          <div class="dock-toggle">
+            <span class="paren-btn compact">
+              <span data-bracket="left" data-h="24"></span>
+              <span>still</span>
+              <span data-bracket="right" data-h="24"></span>
+            </span>
+            <span style="color:#9d9d9d;">moving</span>
+          </div>
+          <div class="dock-export-icons">
+            <span data-icon="copy" data-size="20" data-color="#282828"></span>
+            <span data-icon="download" data-size="20" data-color="#282828"></span>
+            <span data-icon="instagram" data-size="20" data-color="#282828"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-indicator"><div class="home-pill"></div></div>
+  </div>
+</template>
+
+<script>
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var view = params.get("view");
+  if (view) {
+    document.body.className = "view-" + view;
+  }
+
+  // Hydrate template clones first
+  document.querySelectorAll("[data-clone]").forEach(function(host) {
+    var tplId = host.getAttribute("data-clone");
+    var tpl = document.getElementById(tplId);
+    if (tpl) {
+      host.appendChild(tpl.content.cloneNode(true));
+    }
+  });
+
+  function mulberry32(a) {
+    return function() {
+      var t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // 1. Hand-drawn wobbly borders (matches ZaoKa 1.75px organic stroke)
+  function renderWobblyBorders() {
+    var seed = 108;
+    document.querySelectorAll("[data-wobbly]").forEach(function(el) {
+      var color = el.getAttribute("data-wobbly");
+      var w = el.offsetWidth;
+      var h = el.offsetHeight;
+      if (!w || !h) return;
+      var r = Math.min(17, Math.round(Math.min(w, h) * 0.14));
+      var rng = mulberry32(seed++);
+      var j = function() { return (rng() - 0.5) * 2.2; };
+      var p = 1.4;
+      var d = [
+        "M " + (r + j()).toFixed(1) + " " + (p + j()).toFixed(1),
+        "Q " + (w * 0.5 + j()).toFixed(1) + " " + (p + j() * 1.1).toFixed(1) + ", " + (w - r + j()).toFixed(1) + " " + (p + j()).toFixed(1),
+        "Q " + (w - p + j()).toFixed(1) + " " + (p + j()).toFixed(1) + ", " + (w - p + j()).toFixed(1) + " " + (r + j()).toFixed(1),
+        "Q " + (w - p + j() * 1.1).toFixed(1) + " " + (h * 0.5 + j()).toFixed(1) + ", " + (w - p + j()).toFixed(1) + " " + (h - r + j()).toFixed(1),
+        "Q " + (w - p + j()).toFixed(1) + " " + (h - p + j()).toFixed(1) + ", " + (w - r + j()).toFixed(1) + " " + (h - p + j()).toFixed(1),
+        "Q " + (w * 0.5 + j()).toFixed(1) + " " + (h - p + j() * 1.1).toFixed(1) + ", " + (r + j()).toFixed(1) + " " + (h - p + j()).toFixed(1),
+        "Q " + (p + j()).toFixed(1) + " " + (h - p + j()).toFixed(1) + ", " + (p + j()).toFixed(1) + " " + (h - r + j()).toFixed(1),
+        "Q " + (p + j() * 1.1).toFixed(1) + " " + (h * 0.5 + j()).toFixed(1) + ", " + (p + j()).toFixed(1) + " " + (r + j()).toFixed(1),
+        "Q " + (p + j()).toFixed(1) + " " + (p + j()).toFixed(1) + ", " + (r + j()).toFixed(1) + " " + (p + j()).toFixed(1)
+      ].join(" ");
+      var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "frame-svg");
+      svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+      svg.innerHTML = '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>';
+      el.prepend(svg);
+    });
+  }
+
+  // 2. Hand-drawn parenthesis brackets
+  document.querySelectorAll("[data-bracket]").forEach(function(el) {
+    var side = el.getAttribute("data-bracket");
+    var h = Number(el.getAttribute("data-h") || 28);
+    var w = Math.max(8, Math.round(h * 0.36));
+    var path = side === "left"
+      ? ("M " + (w - 1) + " 2 Q 2 " + (h * 0.48).toFixed(1) + ", " + (w - 1.5) + " " + (h - 2))
+      : ("M 1.5 2 Q " + (w - 2) + " " + (h * 0.52).toFixed(1) + ", 1 " + (h - 2));
+    el.innerHTML = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" style="display:block;"><path d="' + path + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  });
+
+  // 3. Faceted polyline hero numerals (4.5px stroke)
+  var DIGIT_PATHS = {
+    "0": "M 18 4 L 30 10 L 34 32 L 28 54 L 16 60 L 5 52 L 3 28 L 8 10 Z",
+    "1": "M 7 15 L 19 4 L 18 59",
+    "2": "M 6 16 L 16 5 L 29 8 L 33 21 L 21 37 L 6 58 L 34 58",
+    "3": "M 7 8 L 23 5 L 33 14 L 27 28 L 15 31 L 31 38 L 33 52 L 20 60 L 6 54",
+    "4": "M 26 4 L 5 38 L 35 38 M 27 20 L 26 60",
+    "5": "M 32 5 L 8 6 L 6 28 L 22 26 L 33 36 L 30 52 L 18 60 L 4 53",
+    "6": "M 28 5 L 12 10 L 4 30 L 6 52 L 19 60 L 33 52 L 34 36 L 20 29 L 6 36",
+    "7": "M 5 6 L 34 6 L 23 32 L 15 60",
+    "8": "M 18 30 L 7 21 L 9 9 L 20 4 L 31 10 L 30 22 L 18 30 L 32 39 L 30 54 L 18 60 L 6 53 L 7 39 Z",
+    "9": "M 32 24 L 22 33 L 8 28 L 4 14 L 16 4 L 31 10 L 34 26 L 22 60",
+    ".": "M 6 56 L 6.1 56"
+  };
+  var DIGIT_WIDTHS = { "0": 38, "1": 24, "2": 38, "3": 38, "4": 38, "5": 38, "6": 38, "7": 38, "8": 38, "9": 38, ".": 12 };
+
+  document.querySelectorAll("[data-polyline]").forEach(function(el) {
+    var str = el.getAttribute("data-polyline");
+    var targetH = Number(el.getAttribute("data-height") || 72);
+    var colors = (el.getAttribute("data-colors") || "#d55d1c,#1c926d,#4b7cf0").split(",");
+    var scale = targetH / 64;
+    var x = 2;
+    var parts = [];
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      var d = DIGIT_PATHS[ch] || "";
+      var c = colors[i % colors.length];
+      var sw = ch === "." ? 7.5 : 4.6;
+      parts.push('<g transform="translate(' + x + ', 0)"><path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"/></g>');
+      x += (DIGIT_WIDTHS[ch] || 36) + 6;
+    }
+    var totalW = Math.round(x * scale);
+    el.innerHTML = '<svg width="' + totalW + '" height="' + targetH + '" viewBox="0 0 ' + x + ' 64" style="display:block;overflow:visible;">' + parts.join("") + '</svg>';
+  });
+
+  // 4. Unified 1.75px hand-drawn icon set
+  function iconSvg(name, size, color) {
+    var c = color || "#282828";
+    var s = size || 20;
+    if (name === "nib-mark") {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 28 28" fill="none">' +
+        '<path d="M 19 4 L 24 9 L 11 22 L 5 23 L 6 17 Z" stroke="' + c + '" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M 15 8 L 20 13 M 5 23 Q 11 25.5, 19 23.5" stroke="' + c + '" stroke-width="1.75" stroke-linecap="round"/>' +
+        '<circle cx="22.5" cy="22.5" r="2.1" fill="#e7b429"/>' +
+      '</svg>';
+    }
+    if (name === "bento") {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none">' +
+        '<rect x="2.5" y="2.5" width="5" height="5" rx="1.2" stroke="#1c926d" stroke-width="1.75"/>' +
+        '<rect x="9.5" y="2.5" width="5" height="5" rx="1.2" stroke="#e521a8" stroke-width="1.75"/>' +
+        '<rect x="16.5" y="2.5" width="5" height="5" rx="1.2" stroke="#d55d1c" stroke-width="1.75"/>' +
+        '<rect x="2.5" y="9.5" width="5" height="5" rx="1.2" stroke="#4b7cf0" stroke-width="1.75"/>' +
+        '<rect x="9.5" y="9.5" width="5" height="5" rx="1.2" stroke="#9367f1" stroke-width="1.75"/>' +
+        '<rect x="16.5" y="9.5" width="5" height="5" rx="1.2" stroke="#e7b429" stroke-width="1.75"/>' +
+        '<rect x="2.5" y="16.5" width="5" height="5" rx="1.2" stroke="#e521a8" stroke-width="1.75"/>' +
+        '<rect x="9.5" y="16.5" width="5" height="5" rx="1.2" stroke="#9367f1" stroke-width="1.75"/>' +
+        '<rect x="16.5" y="16.5" width="5" height="5" rx="1.2" stroke="#4b7cf0" stroke-width="1.75"/>' +
+      '</svg>';
+    }
+    if (name === "search") {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none">' +
+        '<path d="M 10.5 4.5 Q 16 4.2, 16.5 10.2 Q 16.8 16, 10.8 16.5 Q 5 16.8, 4.6 10.6 Q 4.3 4.8, 10.5 4.5 Z" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<path d="M 15.2 15.3 L 19.6 19.8" stroke="' + c + '" stroke-width="1.9" stroke-linecap="round"/>' +
+      '</svg>';
+    }
+    if (name === "more") {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none">' +
+        '<circle cx="5.5" cy="12" r="1.75" fill="' + c + '"/>' +
+        '<circle cx="12" cy="11.8" r="1.75" fill="' + c + '"/>' +
+        '<circle cx="18.5" cy="12.2" r="1.75" fill="' + c + '"/>' +
+      '</svg>';
+    }
+    if (name === "close") {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none">' +
+        '<path d="M 6 6 Q 12 12.4, 18 18 M 18 6 Q 11.6 12, 6 18" stroke="' + c + '" stroke-width="1.9" stroke-linecap="round"/>' +
+      '</svg>';
+    }
+    if (name === "back") {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none">' +
+        '<path d="M 14.5 5.5 Q 10.8 9, 7.8 12 Q 11 15.2, 14.5 18.5" stroke="' + c + '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>';
+    }
+    if (name === "calendar") {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none">' +
+        '<path d="M 4 7 Q 12 6.5, 20 7 L 19.5 19 Q 12 19.6, 4.5 19 Z M 4.5 11 L 19.5 11 M 8 4 L 8 7.5 M 16 4 L 16 7.5" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>';
+    }
+    if (name === "hash") {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none">' +
+        '<path d="M 9 5 L 7 19 M 16 5 L 14 19 M 4.5 9.5 L 19.5 9.5 M 4 14.5 L 19 14.5" stroke="' + c + '" stroke-width="1.85" stroke-linecap="round"/>' +
+      '</svg>';
+    }
+    if (name === "feather") {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none">' +
+        '<path d="M 18 5 L 20 7 L 10 17 L 6 18 L 7 14 Z M 6 19.5 Q 12 20, 18.5 19.2" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>';
+    }
+    if (name === "photo") {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none">' +
+        '<path d="M 4.5 6 Q 12 5.4, 19.5 6 Q 20 12, 19.5 18.2 Q 12 18.8, 4.5 18.2 Q 4 12, 4.5 6 Z" stroke="' + c + '" stroke-width="1.75" stroke-linejoin="round"/>' +
+        '<circle cx="9" cy="10" r="1.4" stroke="' + c + '" stroke-width="1.5"/>' +
+        '<path d="M 5.5 16.5 L 10.5 12.5 L 13.8 15 L 16.2 12.8 L 19 16" stroke="' + c + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>';
+    }
+    if (name === "mic") {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none">' +
+        '<path d="M 9.2 7 Q 12 4.8, 14.8 7 L 14.6 12.5 Q 12 14.6, 9.4 12.5 Z" stroke="' + c + '" stroke-width="1.75" stroke-linejoin="round"/>' +
+        '<path d="M 6.5 11.5 Q 6.8 17, 12 17 Q 17.2 17, 17.5 11.5 M 12 17 L 12 20 M 9 20 L 15 20" stroke="' + c + '" stroke-width="1.75" stroke-linecap="round"/>' +
+      '</svg>';
+    }
+    if (name === "inkdrop") {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none">' +
+        '<path d="M 12 4.5 Q 17.2 11.2, 17.2 14.8 Q 17.2 19.2, 12 19.4 Q 6.8 19.2, 6.8 14.8 Q 6.8 11.2, 12 4.5 Z" stroke="' + c + '" stroke-width="1.75" stroke-linejoin="round"/>' +
+        '<path d="M 9.8 15.2 Q 10.4 17, 12.2 17" stroke="' + c + '" stroke-width="1.5" stroke-linecap="round"/>' +
+      '</svg>';
+    }
+    if (name === "spark") {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none">' +
+        '<path d="M 12 4.5 L 12 19.5 M 4.8 12 L 19.2 12 M 7.2 7.2 L 16.8 16.8 M 16.8 7.2 L 7.2 16.8" stroke="' + c + '" stroke-width="1.7" stroke-linecap="round"/>' +
+      '</svg>';
+    }
+    if (name === "play-cobalt") {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none">' +
+        '<path d="M 7.5 5.5 L 18.5 12 L 7.5 18.5 Z" stroke="#4b7cf0" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>';
+    }
+    if (name === "copy") {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none">' +
+        '<path d="M 9 9 L 19 9 L 19 19 L 9 19 Z M 5 15 L 5 5 L 15 5" stroke="' + c + '" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>';
+    }
+    if (name === "download") {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none">' +
+        '<path d="M 12 4 L 12 15 M 8 11 L 12 15 L 16 11 M 5 19 Q 12 19.6, 19 19" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>';
+    }
+    if (name === "instagram") {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none">' +
+        '<path d="M 5 7 Q 12 5.8, 19 7 Q 20 12, 19 18 Q 12 19.2, 5 18 Q 4 12, 5 7 Z" stroke="' + c + '" stroke-width="1.75" stroke-linejoin="round"/>' +
+        '<circle cx="12" cy="12.5" r="3.2" stroke="' + c + '" stroke-width="1.7"/>' +
+        '<circle cx="16.5" cy="8.5" r="1" fill="' + c + '"/>' +
+      '</svg>';
+    }
+    if (name === "flower") {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none">' +
+        '<circle cx="12" cy="5.5" r="2.6" fill="#d55d1c"/>' +
+        '<circle cx="17.8" cy="9" r="2.6" fill="#e7b429"/>' +
+        '<circle cx="16" cy="16" r="2.6" fill="#e521a8"/>' +
+        '<circle cx="8" cy="16" r="2.6" fill="#9367f1"/>' +
+        '<circle cx="6.2" cy="9" r="2.6" fill="#4b7cf0"/>' +
+        '<circle cx="12" cy="11.5" r="2.2" fill="#1c926d"/>' +
+      '</svg>';
+    }
+    if (name === "battery") {
+      return '<svg width="' + s + '" height="' + Math.round(s * 0.52) + '" viewBox="0 0 42 22" fill="none">' +
+        '<path d="M 4 5 Q 19 3.5, 34 5 Q 36 11, 34 17 Q 19 18.5, 4 17 Q 2.5 11, 4 5 Z" stroke="#26bb6e" stroke-width="1.85" stroke-linejoin="round"/>' +
+        '<path d="M 36.5 8.5 Q 39 11, 36.5 13.5" stroke="#26bb6e" stroke-width="1.85" stroke-linecap="round"/>' +
+        '<text x="9" y="14.5" font-family="Schoolbell, cursive" font-size="10.5" fill="#26bb6e">84⚡</text>' +
+      '</svg>';
+    }
+    return "";
+  }
+
+  document.querySelectorAll("[data-icon]").forEach(function(el) {
+    el.innerHTML = iconSvg(
+      el.getAttribute("data-icon"),
+      Number(el.getAttribute("data-size") || 20),
+      el.getAttribute("data-color")
+    );
+  });
+
+  // 5. Organic ink dots for Screen 02 mood picker
+  document.querySelectorAll("[data-ink-dot]").forEach(function(el) {
+    var c = el.getAttribute("data-ink-dot");
+    var r = Number(el.getAttribute("data-r") || 5.5);
+    var d = Math.ceil(r * 2 + 4);
+    var cx = d / 2;
+    el.innerHTML = '<svg width="' + d + '" height="' + d + '" viewBox="0 0 ' + d + ' ' + d + '" style="display:block;"><ellipse cx="' + cx + '" cy="' + cx + '" rx="' + (r + 0.3).toFixed(1) + '" ry="' + (r - 0.2).toFixed(1) + '" transform="rotate(-10 ' + cx + ' ' + cx + ')" fill="' + c + '"/></svg>';
+  });
+
+  // 6. Screen 01 Mood Dot Calendar (Dec 2026: starts Tue Dec 1, 31 days; today = Tue Dec 22)
+  // 18 journaled days across the 6 felt-tip moods
+  var DEC_MOODS = {
+    1: "#4b7cf0",  // calm
+    2: "#1c926d",  // grounded
+    4: "#e7b429",  // warm
+    5: "#e521a8",  // joyful
+    6: "#9367f1",  // reflective
+    7: "#4b7cf0",  // calm
+    8: "#d55d1c",  // energized
+    10: "#1c926d", // grounded
+    11: "#4b7cf0", // calm
+    12: "#e7b429", // warm
+    13: "#9367f1", // reflective
+    14: "#d55d1c", // energized
+    15: "#4b7cf0", // calm
+    17: "#e521a8", // joyful
+    18: "#1c926d", // grounded
+    19: "#e7b429", // warm
+    20: "#9367f1", // reflective
+    22: "#4b7cf0"  // today (calm)
+  };
+  document.querySelectorAll("[data-mood-calendar]").forEach(function(grid) {
+    var html = "";
+    // Leading blanks: Sun, Mon (Dec 1, 2026 is Tuesday)
+    html += '<div class="cal-cell"></div><div class="cal-cell"></div>';
+    for (var day = 1; day <= 31; day++) {
+      var mood = DEC_MOODS[day];
+      var isToday = day === 22;
+      var fill = mood ? mood : (day < 22 ? "#cfcfcf" : "#dcdcdc");
+      var rx = mood ? 5.6 : 4.6;
+      var ry = mood ? 5.2 : 4.4;
+      var rot = ((day * 17) % 30) - 15;
+      var svg = '<svg width="26" height="26" viewBox="0 0 26 26" style="display:block;overflow:visible;">';
+      if (isToday) {
+        svg += '<path d="M 13 2.5 Q 23 2.2, 23.5 13 Q 23.8 23.2, 13 23.5 Q 2.4 23.8, 2.5 13 Q 2.2 2.8, 13 2.5 Z" fill="none" stroke="#282828" stroke-width="1.65" stroke-linecap="round"/>';
+      }
+      svg += '<ellipse cx="13" cy="13" rx="' + rx + '" ry="' + ry + '" transform="rotate(' + rot + ' 13 13)" fill="' + fill + '"/>';
+      svg += '</svg>';
+      html += '<div class="cal-cell">' + svg + '</div>';
+    }
+    grid.innerHTML = html;
+  });
+
+  // 7. Screen 02 Voice-Note Squiggle Waveform
+  document.querySelectorAll("[data-voice-wave]").forEach(function(el) {
+    var heights = [5, 11, 8, 16, 12, 19, 10, 14, 18, 9, 15, 20, 11, 13, 8, 16, 12, 9, 6, 12, 8, 5];
+    var w = 188, h = 24;
+    var step = w / heights.length;
+    var strokes = heights.map(function(bh, i) {
+      var x = (i * step + 4).toFixed(1);
+      var y1 = (12 - bh / 2).toFixed(1);
+      var y2 = (12 + bh / 2).toFixed(1);
+      var col = i < 13 ? "#4b7cf0" : "#8da5e0";
+      return '<path d="M ' + x + ' ' + y1 + ' Q ' + (Number(x) + (i % 2 ? 0.8 : -0.8)).toFixed(1) + ' 12, ' + x + ' ' + y2 + '" stroke="' + col + '" stroke-width="2.1" stroke-linecap="round"/>';
+    }).join("");
+    el.innerHTML = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" style="display:block;">' + strokes + '</svg>';
+  });
+
+  // 8. Screen 02 Taped Sketch Photo (warm minimal hand-drawn night cortado + streetlamp sketch)
+  document.querySelectorAll("[data-sketch-photo]").forEach(function(el) {
+    el.innerHTML =
+      '<svg width="158" height="106" viewBox="0 0 158 106" fill="none" style="display:block;border-radius:2px;background:#eceae4;">' +
+        // Soft wash sky & table
+        '<path d="M 0 0 H 158 V 68 H 0 Z" fill="#e5e4df"/>' +
+        '<path d="M 0 68 Q 78 65, 158 69 V 106 H 0 Z" fill="#f2f0ea"/>' +
+        // Warm streetlamp glow halo (soft marigold)
+        '<circle cx="34" cy="28" r="16" fill="#e7d295" opacity="0.48"/>' +
+        '<circle cx="34" cy="28" r="5" fill="#e7b429"/>' +
+        '<path d="M 34 34 L 34 68 M 28 28 L 40 28" stroke="#707070" stroke-width="1.5" stroke-linecap="round"/>' +
+        // Foggy horizon rooftops
+        '<path d="M 0 58 L 22 52 L 22 68 M 48 68 L 48 48 L 76 44 L 76 68 M 118 68 L 122 50 L 158 53" stroke="#9d9d9d" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>' +
+        // Hand-drawn cortado glass on cafe table
+        '<path d="M 88 54 L 93 88 Q 106 91, 118 88 L 123 54 Z" fill="#fafafa" stroke="#282828" stroke-width="1.65" stroke-linejoin="round"/>' +
+        '<path d="M 90 63 Q 106 66, 121 63 L 118 86 Q 106 89, 93 86 Z" fill="#e1ad91" opacity="0.7"/>' +
+        '<path d="M 90 63 Q 106 66, 121 63" stroke="#d55d1c" stroke-width="1.5" stroke-linecap="round"/>' +
+        // Rising steam squiggles
+        '<path d="M 100 47 Q 96 41, 101 35 M 109 45 Q 113 39, 108 33" stroke="#707070" stroke-width="1.4" stroke-linecap="round"/>' +
+        // Little pocket notebook corner
+        '<path d="M 18 82 L 66 77 L 72 98 L 22 103 Z" fill="#f7f5f0" stroke="#4b7cf0" stroke-width="1.5" stroke-linejoin="round"/>' +
+        '<path d="M 28 87 L 56 84 M 30 93 L 52 91" stroke="#8da5e0" stroke-width="1.3" stroke-linecap="round"/>' +
+      '</svg>';
+  });
+
+  // 9. Screen 03: 9 Bespoke Micro Data Visualizations
+  function renderBentoViz(type) {
+    var w = 96, h = 86;
+    if (type === "entries-bars") {
+      var vals = [0.22, 0.35, 0.42, 0.58, 0.48, 0.66, 0.62, 0.74, 0.84, 1.0, 0.78, 0.55];
+      var gap = w / vals.length;
+      var out = vals.map(function(v, i) {
+        var x = (gap * i + gap * 0.5).toFixed(1);
+        var bh = Math.max(4, v * (h - 14));
+        var col = i === 9 ? "#e7b429" : (v < 0.3 ? "#e1ad91" : "#ca4615");
+        return '<path d="M ' + x + ' ' + (h - 6) + ' Q ' + (Number(x) + (i % 2 ? 0.6 : -0.6)).toFixed(1) + ' ' + (h - 6 - bh * 0.5).toFixed(1) + ', ' + x + ' ' + (h - 6 - bh).toFixed(1) + '" stroke="' + col + '" stroke-width="4.1" stroke-linecap="round"/>';
+      }).join("");
+      return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + out + '</svg>';
+    }
+    if (type === "moods-mosaic") {
+      // Proportional 6-ink dot mosaic (6 cols x 5 rows = 30 dots; Cobalt dominant)
+      var colors = [
+        "#4b7cf0","#4b7cf0","#4b7cf0","#1c926d","#e7b429","#4b7cf0",
+        "#4b7cf0","#1c926d","#4b7cf0","#9367f1","#4b7cf0","#d55d1c",
+        "#e7b429","#4b7cf0","#e521a8","#4b7cf0","#1c926d","#4b7cf0",
+        "#9367f1","#4b7cf0","#1c926d","#d55d1c","#e7b429","#9367f1",
+        "#4b7cf0","#e521a8","#4b7cf0","#1c926d","#e7b429","#d55d1c"
+      ];
+      var dots = "";
+      for (var r = 0; r < 5; r++) {
+        for (var c = 0; c < 6; c++) {
+          var cx = 10 + c * 15;
+          var cy = 11 + r * 15;
+          var col = colors[r * 6 + c];
+          dots += '<circle cx="' + cx + '" cy="' + cy + '" r="4.2" fill="' + col + '"/>';
+        }
+      }
+      return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + dots + '</svg>';
+    }
+    if (type === "themes-cluster") {
+      // Sketched dot/tag constellation cluster in Emerald + soft hints
+      var pts = [
+        [46, 36, 7.5, "#1c926d"],
+        [24, 26, 5.2, "#26bb6e"],
+        [68, 22, 4.8, "#7eb9a7"],
+        [72, 50, 6.0, "#1c926d"],
+        [28, 58, 5.5, "#7eb9a7"],
+        [52, 66, 4.4, "#26bb6e"],
+        [18, 42, 3.6, "#4b7cf0"],
+        [78, 34, 3.5, "#e7b429"],
+        [44, 16, 3.8, "#1c926d"]
+      ];
+      var lines = [
+        [0,1],[0,2],[0,3],[0,4],[0,5],[1,6],[2,7],[0,8],[3,5]
+      ];
+      var svg = "";
+      lines.forEach(function(pair) {
+        var a = pts[pair[0]], b = pts[pair[1]];
+        svg += '<path d="M ' + a[0] + ' ' + a[1] + ' Q ' + ((a[0]+b[0])/2 + 2) + ' ' + ((a[1]+b[1])/2 - 2) + ', ' + b[0] + ' ' + b[1] + '" stroke="#7eb9a7" stroke-width="1.25" stroke-linecap="round" opacity="0.65"/>';
+      });
+      pts.forEach(function(p) {
+        svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '" fill="' + p[3] + '"/>';
+      });
+      return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + svg + '</svg>';
+    }
+    if (type === "days-blobs") {
+      // 4x3 12-month organic blob grid + charcoal peak burst
+      var sizes = [3.6, 4.5, 5.2, 6.2, 7.0, 5.8, 6.4, 7.2, 5.6, 8.2, 6.2, 5.0];
+      var out = "";
+      for (var i = 0; i < 12; i++) {
+        var col = i % 4;
+        var row = Math.floor(i / 4);
+        var cx = 14 + col * 22.5;
+        var cy = 16 + row * 25;
+        if (i === 9) {
+          // Peak burst (Oct)
+          var burst = [];
+          for (var k = 0; k < 18; k++) {
+            var ang = (k / 18) * Math.PI * 2;
+            var rad = k % 2 === 0 ? 9.5 : 5.4;
+            burst.push((k === 0 ? "M " : "L ") + (cx + Math.cos(ang) * rad).toFixed(1) + " " + (cy + Math.sin(ang) * rad).toFixed(1));
+          }
+          out += '<path d="' + burst.join(" ") + ' Z" fill="#282828"/>';
+        } else {
+          out += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + sizes[i] + '" ry="' + (sizes[i] * 0.92).toFixed(1) + '" fill="#e521a8"/>';
+        }
+      }
+      return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + out + '</svg>';
+    }
+    if (type === "write-clock") {
+      // 24h concentric radial dot clock, late nights cluster (9pm-1am -> top/top-left)
+      var cx = 48, cy = 43;
+      var rings = [11, 19, 27, 35].map(function(r) {
+        return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#d6d6d6" stroke-width="1"/>';
+      }).join("");
+      var rng = mulberry32(77);
+      var dots = "";
+      // Dense late-night cluster (angles -145deg to -55deg, top-left/top)
+      for (var i = 0; i < 28; i++) {
+        var ang = (-145 + rng() * 90) * Math.PI / 180;
+        var rad = 12 + rng() * 23;
+        var c = rng() > 0.35 ? "#e7b429" : "#d55d1c";
+        dots += '<circle cx="' + (cx + Math.cos(ang) * rad).toFixed(1) + '" cy="' + (cy + Math.sin(ang) * rad).toFixed(1) + '" r="' + (1.6 + rng() * 1.1).toFixed(1) + '" fill="' + c + '"/>';
+      }
+      // Sparse morning notes
+      for (var j = 0; j < 9; j++) {
+        var ang2 = (20 + rng() * 65) * Math.PI / 180;
+        var rad2 = 15 + rng() * 18;
+        dots += '<circle cx="' + (cx + Math.cos(ang2) * rad2).toFixed(1) + '" cy="' + (cy + Math.sin(ang2) * rad2).toFixed(1) + '" r="1.7" fill="#e7d295"/>';
+      }
+      return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + rings + dots + '</svg>';
+    }
+    if (type === "fav-day") {
+      // M-S weekday dot columns, Sunday tallest in Magenta
+      var counts = [4, 3, 5, 4, 3, 6, 8];
+      var labels = ["M","T","W","T","F","S","S"];
+      var out = "";
+      for (var c = 0; c < 7; c++) {
+        var x = 10 + c * 12.6;
+        var col = c === 6 ? "#e521a8" : "#9367f1";
+        for (var k = 0; k < counts[c]; k++) {
+          var y = 66 - k * 7.8;
+          out += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.3" fill="' + col + '"/>';
+        }
+        out += '<text x="' + x.toFixed(1) + '" y="80" text-anchor="middle" font-family="Schoolbell, cursive" font-size="9.5" fill="' + (c === 6 ? "#e521a8" : "#b097e5") + '">' + labels[c] + '</text>';
+      }
+      return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + out + '</svg>';
+    }
+    if (type === "streak-matrix") {
+      // 6x4 dot matrix: solid Cobalt, hollow Cobalt rings, muted paper dots
+      var states = [
+        0,1,1,1,1,1,
+        1,1,1,1,1,1,
+        1,1,1,1,1,2,
+        2,2,0,2,0,0
+      ];
+      var out = "";
+      for (var r = 0; r < 4; r++) {
+        for (var c = 0; c < 6; c++) {
+          var st = states[r * 6 + c];
+          var cx = 11 + c * 14.8;
+          var cy = 14 + r * 18;
+          if (st === 1) {
+            out += '<circle cx="' + cx + '" cy="' + cy + '" r="3.4" fill="#4b7cf0"/>';
+          } else if (st === 2) {
+            out += '<circle cx="' + cx + '" cy="' + cy + '" r="3.4" fill="none" stroke="#4b7cf0" stroke-width="1.5"/>';
+          } else {
+            out += '<circle cx="' + cx + '" cy="' + cy + '" r="2.8" fill="#d6d6d6"/>';
+          }
+        }
+      }
+      return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + out + '</svg>';
+    }
+    if (type === "longest-page") {
+      // Hand-drawn sketched open notebook page with flowing handwritten ink lines
+      return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" fill="none">' +
+        '<path d="M 14 14 Q 32 10, 48 16 Q 64 10, 82 14 L 80 72 Q 64 68, 48 74 Q 32 68, 16 72 Z" stroke="#1c926d" stroke-width="1.85" stroke-linejoin="round"/>' +
+        '<path d="M 48 16 L 48 74" stroke="#1c926d" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<path d="M 21 25 Q 32 23.5, 42 25.5 M 21 34 Q 31 35.5, 42 33.5 M 21 43 Q 33 41.5, 41 43.5 M 21 52 Q 30 53.5, 39 51.5 M 21 61 Q 29 60, 35 61.5" stroke="#26bb6e" stroke-width="1.65" stroke-linecap="round"/>' +
+        '<path d="M 54 25 Q 65 26.5, 74 24.5 M 54 34 Q 64 32.5, 74 34.5 M 54 43 Q 66 44.5, 73 42.5 M 54 52 Q 63 51, 71 52.5 M 54 61 Q 61 62, 67 60.5" stroke="#7eb9a7" stroke-width="1.65" stroke-linecap="round"/>' +
+      '</svg>';
+    }
+    if (type === "avg-bars") {
+      // Horizontal marker bars in Violet + soft Violet + Marigold highlight
+      var lens = [48, 66, 54, 78, 42, 70, 58, 64];
+      var out = lens.map(function(len, i) {
+        var y = 12 + i * 9;
+        var col = i === 3 ? "#e7b429" : (i % 3 === 0 ? "#b097e5" : "#9367f1");
+        return '<path d="M 8 ' + y + ' Q ' + (8 + len * 0.5).toFixed(1) + ' ' + (y + (i % 2 ? 0.6 : -0.6)).toFixed(1) + ', ' + (8 + len) + ' ' + y + '" stroke="' + col + '" stroke-width="3.6" stroke-linecap="round"/>';
+      }).join("");
+      return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + out + '</svg>';
+    }
+    return "";
+  }
+
+  document.querySelectorAll("[data-viz]").forEach(function(el) {
+    el.innerHTML = renderBentoViz(el.getAttribute("data-viz"));
+  });
+
+  // 10. Screen 04 Obsidian Keepsake Doodle & Mood Tapestry (36 unique organic ink motifs)
+  var DOODLES = [
+    "M 5 18 Q 14 5, 23 18",                                               // hill arch
+    "M 16 5 Q 6 13, 16 22 Q 11 13, 16 5",                                 // crescent moon
+    "M 6 14 Q 14 7, 22 14 Q 14 21, 6 14",                                 // quiet eye
+    "M 14 5 L 14 22 M 6 13.5 L 22 13.5",                                  // star cross
+    "M 6 19 L 11 9 L 16 16 L 22 7",                                       // mountain ridge
+    "M 8 10 Q 15 6, 20 11 Q 21 18, 13 20 Q 7 18, 9 13 Q 13 11, 16 14",    // ink spiral
+    "M 5 13 Q 9.5 7, 14 13 Q 18.5 19, 23 13",                             // wave
+    "M 8 7 L 20 8 L 19 20 L 8 19 Z M 11 12 L 17 12",                      // tiny note page
+    "M 7 19 L 14 6 L 21 19 M 10 14.5 L 18 14.5",                          // tent/peak
+    "M 8 8 Q 14 14, 20 8 M 8 19 Q 14 13, 20 19",                          // hourglass
+    "M 7 16 Q 14 21, 21 16 M 10 10 L 10 12 M 18 10 L 18 12",              // warm smile
+    "M 7 20 L 20 7 M 14 7 L 20 7 L 20 13",                                // upward arrow
+    "M 8 9 L 19 9 L 17.5 19 Q 13.5 21, 9.5 19 Z M 19 11 Q 23 11, 22 14.5 Q 21 17, 18 16.5", // coffee mug
+    "M 6 11 Q 11 8, 14 12 Q 17 8, 22 11 L 21 20 Q 17 18, 14 21 Q 11 18, 7 20 Z", // open book
+    "M 7 15 Q 14 5, 21 15 Q 14 19, 7 15 M 14 15 L 14 22",                 // leaf/tree
+    "M 6 9 L 21 9 M 8 14 L 18 14 M 6 19 L 15 19",                         // journal lines
+    "M 14 6 L 16 12 L 22 14 L 16 16 L 14 22 L 12 16 L 6 14 L 12 12 Z",    // 4-pt spark
+    "M 7 18 Q 9 8, 15 10 Q 21 12, 19 19 Q 13 21, 7 18",                   // cloud pebble
+    "M 6 17 Q 10 11, 14 15 Q 18 19, 22 9",                                // evening walk path
+    "M 9 7 Q 18 6, 19 14 Q 17 21, 9 19 Q 6 13, 9 7",                      // ink loop
+    "M 6 10 L 14 16 L 22 10 M 6 10 L 6 19 L 22 19 L 22 10",               // postcard envelope
+    "M 8 20 Q 10 11, 15 7 Q 19 11, 20 20",                                // lantern dome
+    "M 6 14 Q 11 6, 15 14 Q 19 22, 22 12",                                // ribbon curve
+    "M 9 19 L 19 8 M 10 9 Q 14 13, 18 18"                                 // crossed nibs
+  ];
+  document.querySelectorAll("[data-tapestry]").forEach(function(el) {
+    var cols = 6, rows = 6;
+    var cw = 44, ch = 44;
+    var W = cols * cw, H = rows * ch;
+    var rng = mulberry32(20261222);
+    // Build a deterministic non-repeating sequence across 36 cells
+    var order = [];
+    for (var k = 0; k < 36; k++) order.push(k % DOODLES.length);
+    for (var k = order.length - 1; k > 0; k--) {
+      var j = Math.floor(rng() * (k + 1));
+      var tmp = order[k]; order[k] = order[j]; order[j] = tmp;
+    }
+    var out = "";
+    var sparks = { 3: "#f318b2", 8: "#26bb6e", 14: "#4b7cf0", 21: "#f318b2", 26: "#26bb6e", 32: "#4b7cf0" };
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var idx = r * cols + c;
+        var d = DOODLES[order[idx]];
+        var x = c * cw + 8 + (rng() - 0.5) * 5;
+        var y = r * ch + 8 + (rng() - 0.5) * 5;
+        var rot = Math.round((rng() - 0.5) * 32);
+        var sc = (0.86 + rng() * 0.24).toFixed(2);
+        var stroke = sparks[idx] || "#f0d52e";
+        out += '<g transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') rotate(' + rot + ' 14 14) scale(' + sc + ')">' +
+          '<path d="' + d + '" fill="none" stroke="' + stroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</g>';
+      }
+    }
+    el.innerHTML = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" style="display:block;">' + out + '</svg>';
+  });
+
+  // 11. App Icon Options (Paper Light + Obsidian Dark squircles)
+  document.querySelectorAll("[data-app-icon]").forEach(function(el) {
+    var mode = el.getAttribute("data-app-icon");
+    var ink = mode === "obsidian" ? "#f7f5f0" : "#282828";
+    var d1 = mode === "obsidian" ? "#f0d52e" : "#d55d1c";
+    var d2 = mode === "obsidian" ? "#f318b2" : "#4b7cf0";
+    var d3 = mode === "obsidian" ? "#26bb6e" : "#1c926d";
+    el.innerHTML =
+      '<svg width="42" height="42" viewBox="0 0 42 42" fill="none">' +
+        '<path d="M 28 7 L 35 14 L 16 33 L 8 34 L 9 26 Z" stroke="' + ink + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M 23 12 L 30 19" stroke="' + ink + '" stroke-width="2" stroke-linecap="round"/>' +
+        '<path d="M 9 35 Q 19 37.5, 31 34" stroke="' + ink + '" stroke-width="1.9" stroke-linecap="round"/>' +
+        '<circle cx="11" cy="11" r="2.7" fill="' + d1 + '"/>' +
+        '<circle cx="18.5" cy="9" r="2.2" fill="' + d2 + '"/>' +
+        '<circle cx="33" cy="27" r="2.4" fill="' + d3 + '"/>' +
+      '</svg>';
+  });
+
+  // Wait for fonts & layout before drawing wobbly frames
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function() {
+      renderWobblyBorders();
+    });
+  } else {
+    renderWobblyBorders();
+  }
+})();
+</script>
+</body>
+</html>

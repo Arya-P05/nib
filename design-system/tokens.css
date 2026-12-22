@@ -1,0 +1,170 @@
+/* ==========================================================================
+   ZaoKa Hand-Drawn Design System — CSS Design Tokens
+   Distilled from @lichinlin's ZaoKa (zaoka.app) launch post (Dec 21, 2026)
+   Architecture: Two-layer tokens (Primitives -> Semantic Roles)
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. PRIMITIVES — Paper, Ink & Felt-Tip Marker Palette (Pixel-Sampled)
+     ------------------------------------------------------------------------ */
+  --z-paper-100: #fdfdfd;
+  --z-paper-200: #fafafa;
+  --z-paper-300: #f2f2f2;
+  --z-paper-400: #e5e5e5;
+  --z-paper-500: #d6d6d6;
+
+  --z-ink-900: #171717;
+  --z-ink-800: #282828;
+  --z-ink-600: #707070;
+  --z-ink-400: #9d9d9d;
+  --z-ink-300: #b8b8b8;
+  --z-ink-50:  #f7f5f0;
+
+  /* Felt-Tip Marker Accents (Primary Ink + Soft Label Tint) */
+  --z-vermilion-500: #d55d1c;
+  --z-vermilion-600: #ca4615;
+  --z-vermilion-300: #e1ad91;
+
+  --z-cobalt-500:    #4b7cf0;
+  --z-cobalt-300:    #8da5e0;
+
+  --z-emerald-500:   #1c926d;
+  --z-emerald-400:   #26bb6e;
+  --z-emerald-300:   #7eb9a7;
+
+  --z-magenta-500:   #e521a8;
+  --z-magenta-400:   #f318b2;
+  --z-magenta-300:   #e391cd;
+
+  --z-marigold-500:  #e7b429;
+  --z-marigold-400:  #f0d52e;
+  --z-marigold-300:  #e7d295;
+
+  --z-violet-500:    #9367f1;
+  --z-violet-300:    #b097e5;
+
+  /* ------------------------------------------------------------------------
+     2. SEMANTIC TOKENS — Default Theme (Paper Light)
+     ------------------------------------------------------------------------ */
+  --bg-canvas:         var(--z-paper-300);
+  --bg-surface:        var(--z-paper-200);
+  --bg-surface-pure:   var(--z-paper-100);
+  --bg-scrim:          rgba(0, 0, 0, 0.22);
+  --bg-photo-preview:  #c4c4c4;
+
+  --text-primary:      var(--z-ink-800);
+  --text-secondary:    var(--z-ink-600);
+  --text-muted:        var(--z-ink-400);
+  --text-disabled:     var(--z-ink-300);
+  --text-on-dark:      var(--z-ink-50);
+
+  --border-subtle:     var(--z-paper-500);
+  --border-hairline:   rgba(0, 0, 0, 0.06);
+  --border-bracket:    var(--z-ink-800);
+
+  /* Semantic Category Accents */
+  --accent-distance:        var(--z-vermilion-500);
+  --accent-distance-fill:   var(--z-vermilion-600);
+  --accent-distance-soft:   var(--z-vermilion-300);
+
+  --accent-passport:        var(--z-cobalt-500);
+  --accent-passport-soft:   var(--z-cobalt-300);
+
+  --accent-turf:            var(--z-emerald-500);
+  --accent-turf-bright:     var(--z-emerald-400);
+  --accent-turf-soft:       var(--z-emerald-300);
+
+  --accent-active:          var(--z-magenta-500);
+  --accent-active-vivid:    var(--z-magenta-400);
+  --accent-active-soft:     var(--z-magenta-300);
+
+  --accent-time:            var(--z-marigold-500);
+  --accent-time-bright:     var(--z-marigold-400);
+  --accent-time-soft:       var(--z-marigold-300);
+
+  --accent-pace:            var(--z-violet-500);
+  --accent-pace-soft:       var(--z-violet-300);
+
+  /* ------------------------------------------------------------------------
+     3. TYPOGRAPHY
+     ------------------------------------------------------------------------ */
+  --font-display: "Schoolbell", "Comic Neue", cursive;
+  --font-body:    "Mona Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono:    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --text-hero-num: 4.5rem;    /* 72px — Hero polyline metric */
+  --text-title:    2rem;      /* 32px — Screen & story titles */
+  --text-heading:  1.5rem;    /* 24px — Section headings */
+  --text-stat:     1.125rem;  /* 18px — Bento card primary stat */
+  --text-body:     0.9375rem; /* 15px — Narrative copy & buttons */
+  --text-meta:     0.875rem;  /* 14px — Inline meta stats, date stepper */
+  --text-label:    0.75rem;   /* 12px — Card eyebrows, chart labels */
+  --text-micro:    0.6875rem; /* 11px — Day-of-week letters, axis ticks */
+
+  --leading-tight:   1.1;
+  --leading-snug:    1.25;
+  --leading-normal:  1.4;
+  --leading-relaxed: 1.55;
+
+  /* ------------------------------------------------------------------------
+     4. SPACING, RADII, STROKES & ELEVATION
+     ------------------------------------------------------------------------ */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  --radius-sm:   8px;
+  --radius-md:   16px;  /* Bento card organic corner */
+  --radius-lg:   24px;  /* Floating share card */
+  --radius-sheet: 28px; /* Bottom sheet top corners */
+  --radius-full: 9999px;
+
+  --stroke-hairline: 1.25px;
+  --stroke-ui:       1.75px; /* Bento borders, icons, parentheses */
+  --stroke-route:    2.5px;  /* GPS route traces */
+  --stroke-numeral:  4.5px;  /* Hero polyline numerals */
+
+  --shadow-none:  none;
+  --shadow-card:  0 10px 30px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.10);
+
+  /* ------------------------------------------------------------------------
+     5. MOTION
+     ------------------------------------------------------------------------ */
+  --ease-out:    cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-move:   cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --dur-press:   120ms;
+  --dur-bracket: 180ms;
+  --dur-swap:    220ms;
+  --dur-sheet:   280ms;
+  --dur-trace:   650ms;
+}
+
+/* Dark Obsidian Share Card Theme */
+[data-theme="obsidian"] {
+  --bg-canvas:        var(--z-ink-900);
+  --bg-surface:       #202020;
+  --text-primary:     var(--z-ink-50);
+  --text-secondary:   #b0b0b0;
+  --text-muted:       #777777;
+  --border-subtle:    #393939;
+  --border-bracket:   var(--z-ink-50);
+}
+
+/* Photo Overlay Theme (High-legibility marker ink over photography) */
+[data-theme="photo"] {
+  --bg-canvas:        transparent;
+  --text-primary:     #ffffff;
+  --text-muted:       rgba(255, 255, 255, 0.62);
+  --accent-route:     var(--z-marigold-400);
+  --dot-inactive:     rgba(157, 157, 157, 0.55);
+}

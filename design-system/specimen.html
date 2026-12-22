@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ZaoKa Hand-Drawn Design System — Specimen</title>
+<link rel="stylesheet" href="./tokens.css" />
+<style>
+  @font-face {
+    font-family: "Schoolbell";
+    src: url("./fonts/Schoolbell-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Mona Sans";
+    src: url("./fonts/MonaSans.ttf") format("truetype");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .artboard {
+    width: 1440px;
+    margin: 0 auto 48px;
+    padding: 46px 56px 52px;
+    background: var(--bg-canvas);
+    position: relative;
+  }
+  body.single-sheet { overflow: hidden; }
+  body.single-sheet .artboard { display: none; margin: 0; }
+  body.single-sheet .artboard.active { display: block; }
+
+  .sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 22px;
+    margin-bottom: 30px;
+    border-bottom: 1.5px dashed var(--border-subtle);
+  }
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .brand-name {
+    font-family: var(--font-display);
+    font-size: 20px;
+    color: var(--text-primary);
+  }
+  .sheet-title {
+    font-family: var(--font-display);
+    font-size: 36px;
+    line-height: 1.1;
+    color: var(--text-primary);
+    font-weight: 400;
+  }
+  .sheet-sub {
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    margin-top: 6px;
+  }
+  .sheet-meta {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+
+  .section-label {
+    font-family: var(--font-display);
+    font-size: 20px;
+    color: var(--text-primary);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .section-label span {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .section-block { margin-bottom: 32px; }
+  .section-block:last-child { margin-bottom: 0; }
+
+  .wobbly-box {
+    position: relative;
+    padding: 16px;
+  }
+  .wobbly-box > svg.frame-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .neutrals-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 12px;
+  }
+  .neutral-swatch {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .swatch-chip {
+    height: 60px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(0,0,0,0.08);
+    display: flex;
+    align-items: flex-end;
+    padding: 7px 9px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+  }
+  .swatch-name {
+    font-family: var(--font-display);
+    font-size: 14px;
+    color: var(--text-primary);
+  }
+  .swatch-token {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-secondary);
+  }
+
+  .markers-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+  }
+  .marker-card {
+    position: relative;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .marker-bar {
+    height: 40px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 11px;
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .marker-soft-bar {
+    height: 24px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 9px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-primary);
+  }
+  .marker-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+  }
+  .marker-role {
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--text-secondary);
+  }
+
+  .type-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 24px;
+  }
+  .type-row {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    align-items: baseline;
+    padding: 9px 0;
+    border-bottom: 1px dashed var(--border-subtle);
+  }
+  .type-row:last-child { border-bottom: none; }
+  .type-spec {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+  }
+  .type-sample {
+    font-family: var(--font-display);
+    color: var(--text-primary);
+  }
+
+  .foundations-bottom {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr 0.9fr;
+    gap: 22px;
+  }
+  .surface-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .surface-demo {
+    height: 148px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 11.5px;
+  }
+  .spacing-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 7px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-secondary);
+  }
+  .spacing-bar {
+    height: 9px;
+    border-radius: 5px;
+    background: var(--z-cobalt-500);
+  }
+
+  .comp-top-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 26px;
+    margin-bottom: 28px;
+  }
+  .comp-mid-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 26px;
+    margin-bottom: 28px;
+  }
+
+  .paren-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-size: 18px;
+    color: var(--text-primary);
+    padding: 6px 8px;
+    background: transparent;
+    border: none;
+    position: relative;
+  }
+  .paren-btn.hover-state {
+    background: rgba(40, 40, 40, 0.045);
+    border-radius: 12px;
+    gap: 13px;
+  }
+  .paren-btn.pressed-state {
+    transform: scale(0.96);
+    gap: 8px;
+  }
+  .paren-btn.disabled-state {
+    color: var(--text-disabled);
+    opacity: 0.55;
+  }
+  .state-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+  }
+  .state-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-secondary);
+  }
+  .btn-showcase {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 28px;
+    align-items: center;
+    padding: 18px 20px;
+  }
+
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  .icon-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 4px;
+  }
+  .icon-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-secondary);
+  }
+
+  .bento-6 {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 15px;
+  }
+  .bento-card {
+    position: relative;
+    padding: 14px 14px 12px;
+    height: 215px;
+    display: flex;
+    flex-direction: column;
+  }
+  .bento-eyebrow {
+    font-family: var(--font-display);
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  .bento-stat {
+    font-family: var(--font-display);
+    font-size: 21px;
+    line-height: 1.2;
+    margin-top: 3px;
+  }
+  .bento-viz {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .phones-stage {
+    display: grid;
+    grid-template-columns: repeat(3, 376px);
+    justify-content: space-between;
+    gap: 36px;
+    align-items: start;
+  }
+  .phone-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .phone-caption {
+    font-family: var(--font-display);
+    font-size: 19px;
+    color: var(--text-primary);
+  }
+  .phone-subcap {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: -8px;
+  }
+  .phone-frame {
+    width: 376px;
+    height: 750px;
+    border-radius: 44px;
+    background: var(--bg-canvas);
+    border: 1.5px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
+    padding: 18px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 6px 10px;
+    font-family: var(--font-display);
+    font-size: 16px;
+    color: var(--text-primary);
+  }
+  .app-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 2px 10px;
+  }
+  .meta-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 28px;
+    font-family: var(--font-display);
+    font-size: 18px;
+    color: var(--text-primary);
+  }
+  .meta-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .period-row {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 42px;
+    font-family: var(--font-display);
+    font-size: 22px;
+  }
+  .date-stepper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--font-display);
+    font-size: 19px;
+    margin-top: 8px;
+  }
+  .mini-bento-9 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 16px 0 18px;
+  }
+  .mini-bento-tile {
+    position: relative;
+    height: 134px;
+    padding: 9px 9px 7px;
+    display: flex;
+    flex-direction: column;
+  }
+  .mini-bento-tile .bento-eyebrow { font-size: 10.5px; }
+  .mini-bento-tile .bento-stat { font-size: 15px; margin-top: 1px; }
+
+  .share-card-dark {
+    background: var(--z-ink-900);
+    color: var(--z-ink-50);
+    border-radius: 26px;
+    padding: 20px 18px 22px;
+    margin: 10px 16px 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.20);
+  }
+  .dock-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+  }
+  .swatch-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .dot-swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+  }
+  .sq-swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+  }
+  .checker {
+    background-image: linear-gradient(45deg, #d8d8d8 25%, transparent 25%),
+      linear-gradient(-45deg, #d8d8d8 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #d8d8d8 75%),
+      linear-gradient(-45deg, transparent 75%, #d8d8d8 75%);
+    background-size: 8px 8px;
+    background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+    background-color: #f6f6f6;
+    border: 1px solid rgba(0,0,0,0.08);
+  }
+</style>
+</head>
+<body>
+
+<section class="artboard" id="sheet-1" data-sheet="1">
+  <header class="sheet-header">
+    <div>
+      <div class="brand-lockup">
+        <span data-icon="mascot" data-size="28"></span>
+        <span class="brand-name">zaoka</span>
+      </div>
+      <h1 class="sheet-title">01 — Foundations: Paper, Ink &amp; Felt-Tip Craft</h1>
+      <p class="sheet-sub">Aesthetic thesis: "Felt-Tip Sketchbook / Living Ink" — matte #F2F2F2 paper, soft #282828 charcoal ink, six joyful marker accents, and organic hand-drawn strokes.</p>
+    </div>
+    <div class="sheet-meta">
+      <div>SOURCE: @lichinlin · zaoka.app</div>
+      <div>TOKENS: tokens.css / tokens.json</div>
+      <div>SCALE: 4px BASE · 1.75px UI STROKE</div>
+    </div>
+  </header>
+
+  <div class="section-block">
+    <div class="section-label">Paper &amp; Ink Neutrals <span>Two-Layer Primitive Ramp · Pixel-Sampled</span></div>
+    <div class="neutrals-grid">
+      <div class="neutral-swatch">
+        <div class="swatch-chip" style="background:#fdfdfd;color:#282828;">#FDFDFD</div>
+        <div class="swatch-name">Paper Pure</div>
+        <div class="swatch-token">--z-paper-100</div>
+      </div>
+      <div class="neutral-swatch">
+        <div class="swatch-chip" style="background:#fafafa;color:#282828;">#FAFAFA</div>
+        <div class="swatch-name">Sheet Surface</div>
+        <div class="swatch-token">--z-paper-200</div>
+      </div>
+      <div class="neutral-swatch">
+        <div class="swatch-chip" style="background:#f2f2f2;color:#282828;border-color:#282828;">#F2F2F2 ★</div>
+        <div class="swatch-name">Canvas Ground</div>
+        <div class="swatch-token">--bg-canvas</div>
+      </div>
+      <div class="neutral-swatch">
+        <div class="swatch-chip" style="background:#d6d6d6;color:#282828;">#D6D6D6</div>
+        <div class="swatch-name">Subtle Rule</div>
+        <div class="swatch-token">--border-subtle</div>
+      </div>
+      <div class="neutral-swatch">
+        <div class="swatch-chip" style="background:#9d9d9d;color:#fff;">#9D9D9D</div>
+        <div class="swatch-name">Muted Graphite</div>
+        <div class="swatch-token">--text-muted</div>
+      </div>
+      <div class="neutral-swatch">
+        <div class="swatch-chip" style="background:#707070;color:#fff;">#707070</div>
+        <div class="swatch-name">Secondary Ink</div>
+        <div class="swatch-token">--text-secondary</div>
+      </div>
+      <div class="neutral-swatch">
+        <div class="swatch-chip" style="background:#282828;color:#f7f5f0;">#282828 ★</div>
+        <div class="swatch-name">Charcoal Ink</div>
+        <div class="swatch-token">--text-primary</div>
+      </div>
+      <div class="neutral-swatch">
+        <div class="swatch-chip" style="background:#171717;color:#f7f5f0;">#171717</div>
+        <div class="swatch-name">Obsidian Card</div>
+        <div class="swatch-token">--z-ink-900</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-block">
+    <div class="section-label">Six Felt-Tip Marker Accents <span>Primary Ink + Soft Eyebrow Tint Pairs</span></div>
+    <div class="markers-grid">
+      <div class="marker-card wobbly-box" data-wobbly="#d55d1c">
+        <div class="marker-title" style="color:#d55d1c;">Vermilion</div>
+        <div class="marker-bar" style="background:#d55d1c;"><span>Primary</span><span>#D55D1C</span></div>
+        <div class="marker-soft-bar" style="background:#e1ad91;"><span>Soft tint</span><span>#E1AD91</span></div>
+        <div class="marker-role">Total distance, bar fills (#CA4615), inline meta icons (#, pace, timer, calendar).</div>
+      </div>
+      <div class="marker-card wobbly-box" data-wobbly="#4b7cf0">
+        <div class="marker-title" style="color:#4b7cf0;">Cobalt</div>
+        <div class="marker-bar" style="background:#4b7cf0;"><span>Primary</span><span>#4B7CF0</span></div>
+        <div class="marker-soft-bar" style="background:#8da5e0;"><span>Soft tint</span><span>#8DA5E0</span></div>
+        <div class="marker-role">Passport / countries, longest streak, GPS traces, active calendar dots.</div>
+      </div>
+      <div class="marker-card wobbly-box" data-wobbly="#1c926d">
+        <div class="marker-title" style="color:#1c926d;">Emerald</div>
+        <div class="marker-bar" style="background:#1c926d;"><span>Primary</span><span>#1C926D</span></div>
+        <div class="marker-soft-bar" style="background:#7eb9a7;"><span>Soft tint</span><span>#7EB9A7</span></div>
+        <div class="marker-role">Home turf / cities, longest run trace, bright status battery (#26BB6E).</div>
+      </div>
+      <div class="marker-card wobbly-box" data-wobbly="#e521a8">
+        <div class="marker-title" style="color:#e521a8;">Magenta</div>
+        <div class="marker-bar" style="background:#e521a8;"><span>Primary</span><span>#E521A8</span></div>
+        <div class="marker-soft-bar" style="background:#e391cd;"><span>Soft tint</span><span>#E391CD</span></div>
+        <div class="marker-role">Days active, organic blob grid, vivid numeral highlight (#F318B2).</div>
+      </div>
+      <div class="marker-card wobbly-box" data-wobbly="#e7b429">
+        <div class="marker-title" style="color:#c99614;">Marigold</div>
+        <div class="marker-bar" style="background:#e7b429;color:#282828;"><span>Primary</span><span>#E7B429</span></div>
+        <div class="marker-soft-bar" style="background:#e7d295;"><span>Soft tint</span><span>#E7D295</span></div>
+        <div class="marker-role">Monthly run dots, 24h clock, luminous photo-overlay traces (#F0D52E).</div>
+      </div>
+      <div class="marker-card wobbly-box" data-wobbly="#9367f1">
+        <div class="marker-title" style="color:#9367f1;">Violet</div>
+        <div class="marker-bar" style="background:#9367f1;"><span>Primary</span><span>#9367F1</span></div>
+        <div class="marker-soft-bar" style="background:#b097e5;"><span>Soft tint</span><span>#B097E5</span></div>
+        <div class="marker-role">Favourite day dot-columns, average pace horizontal marker bars.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-block">
+    <div class="section-label">Typography System <span>Schoolbell (Primary Voice) · Faceted Polyline Numerals · Mona Sans (Functional)</span></div>
+    <div class="type-grid">
+      <div class="wobbly-box" data-wobbly="#d6d6d6" style="padding:18px 22px;">
+        <div class="type-row">
+          <div class="type-spec">--text-hero-num<br/>72px · 4.5px stroke<br/>Polyline SVG</div>
+          <div style="display:flex;align-items:flex-end;gap:8px;">
+            <span data-polyline="991.4" data-height="62" data-colors="#e7b429,#9367f1,#e521a8,#d55d1c,#4b7cf0"></span>
+            <span style="font-family:var(--font-display);font-size:20px;color:var(--text-muted);margin-bottom:4px;">km</span>
+          </div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec">--text-title<br/>32px / 1.15<br/>Schoolbell 400</div>
+          <div class="type-sample" style="font-size:32px;line-height:1.15;">Your 2026, collected.</div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec">--text-heading<br/>24px / 1.2<br/>Schoolbell 400</div>
+          <div class="type-sample" style="font-size:24px;line-height:1.2;">You've put so much effort into 2026.</div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec">--text-stat<br/>18px / 1.25<br/>Schoolbell 400</div>
+          <div class="type-sample" style="font-size:18px;color:#d55d1c;">991.4 km &nbsp;·&nbsp; <span style="color:#1c926d;">21.4 km</span> &nbsp;·&nbsp; <span style="color:#9367f1;">6'20" /km</span></div>
+        </div>
+      </div>
+
+      <div class="wobbly-box" data-wobbly="#d6d6d6" style="padding:18px 22px;">
+        <div class="type-row">
+          <div class="type-spec">--text-body<br/>15px / 1.45<br/>Schoolbell 400</div>
+          <div class="type-sample" style="font-size:16px;">That's about 2 days a week — every run leaves a trace.</div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec">--text-meta<br/>14px / 1.35<br/>Schoolbell 400</div>
+          <div class="type-sample" style="font-size:15px;"># 119 &nbsp;&nbsp; 6'20" &nbsp;&nbsp; 30:35 &nbsp;&nbsp; 2026/12</div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec">--text-label<br/>12px / 1.3<br/>Soft Tint Ink</div>
+          <div class="type-sample" style="font-size:13px;"><span style="color:#e1ad91;">Total distance</span> &nbsp;·&nbsp; <span style="color:#8da5e0;">Passport</span> &nbsp;·&nbsp; <span style="color:#7eb9a7;">Home turf</span></div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec">--font-body<br/>13.5px / 1.5<br/>Mona Sans 400–600</div>
+          <div style="font-family:var(--font-body);font-size:13.5px;line-height:1.5;color:var(--text-secondary);">
+            <strong style="color:var(--text-primary);font-weight:600;">Mona Sans</strong> supports marketing pages, settings descriptions, and long-form documentation without competing with Schoolbell's diary voice.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-block">
+    <div class="section-label">Organic Strokes, Surfaces &amp; Spatial Rhythm <span>Round Caps/Joins · Flat Paper Default</span></div>
+    <div class="foundations-bottom">
+      <div class="wobbly-box" data-wobbly="#d6d6d6" style="padding:16px 18px;">
+        <div style="font-family:var(--font-display);font-size:16px;margin-bottom:10px;">Stroke Weights (round cap &amp; join)</div>
+        <svg width="100%" height="114" viewBox="0 0 360 114">
+          <path d="M 4 14 Q 90 11, 180 15 T 356 13" fill="none" stroke="#9d9d9d" stroke-width="1.25" stroke-linecap="round"/>
+          <text x="4" y="29" font-family="ui-monospace, monospace" font-size="10.5" fill="#707070">1.25px · Hairline rules &amp; rings</text>
+          <path d="M 4 46 Q 90 43, 180 47 T 356 45" fill="none" stroke="#282828" stroke-width="1.75" stroke-linecap="round"/>
+          <text x="4" y="61" font-family="ui-monospace, monospace" font-size="10.5" fill="#707070">1.75px · Bento borders, icons, ( )</text>
+          <path d="M 4 78 Q 90 75, 180 79 T 356 77" fill="none" stroke="#4b7cf0" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="4" y="93" font-family="ui-monospace, monospace" font-size="10.5" fill="#707070">2.5px · GPS traces &amp; story dashes</text>
+          <path d="M 4 107 Q 90 105, 180 108 T 356 106" fill="none" stroke="#d55d1c" stroke-width="4.5" stroke-linecap="round"/>
+        </svg>
+        <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--text-secondary);margin-top:2px;">4.5px · Hero polyline numerals</div>
+      </div>
+
+      <div class="surface-cards">
+        <div class="surface-demo wobbly-box" data-wobbly="#1c926d">
+          <div style="font-family:var(--font-display);font-size:16px;color:#1c926d;">Bento Tile</div>
+          <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-secondary);line-height:1.45;">Transparent fill<br/>1.75px wobbly SVG<br/>Shadow: none</div>
+        </div>
+        <div class="surface-demo" style="background:#f2f2f2;border-radius:20px;border:1px solid rgba(0,0,0,0.06);box-shadow:var(--shadow-card);">
+          <div style="font-family:var(--font-display);font-size:16px;">Share Card</div>
+          <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-secondary);line-height:1.45;">24px radius<br/>1px 6% hairline<br/>Soft ambient lift</div>
+        </div>
+        <div class="surface-demo" style="background:#fafafa;border-radius:22px 22px 8px 8px;box-shadow:var(--shadow-sheet);border:1px solid rgba(0,0,0,0.05);">
+          <div style="width:32px;height:4px;border-radius:99px;background:#cfcfcf;margin:0 auto 4px;"></div>
+          <div style="font-family:var(--font-display);font-size:16px;">Bottom Sheet</div>
+          <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-secondary);line-height:1.45;">#FAFAFA · 28px top<br/>22% scrim behind</div>
+        </div>
+      </div>
+
+      <div class="wobbly-box" data-wobbly="#d6d6d6" style="padding:16px 18px;">
+        <div style="font-family:var(--font-display);font-size:16px;margin-bottom:10px;">4px Spatial Scale</div>
+        <div class="spacing-row"><span style="width:36px;">4px</span><div class="spacing-bar" style="width:12px;"></div><span>eyebrow → stat</span></div>
+        <div class="spacing-row"><span style="width:36px;">8px</span><div class="spacing-bar" style="width:24px;"></div><span>bento gutter</span></div>
+        <div class="spacing-row"><span style="width:36px;">12px</span><div class="spacing-bar" style="width:36px;"></div><span>card inset</span></div>
+        <div class="spacing-row"><span style="width:36px;">20px</span><div class="spacing-bar" style="width:60px;"></div><span>screen margin</span></div>
+        <div class="spacing-row"><span style="width:36px;">32px</span><div class="spacing-bar" style="width:96px;"></div><span>section rhythm</span></div>
+        <div class="spacing-row"><span style="width:36px;">48px</span><div class="spacing-bar" style="width:136px;"></div><span>hero breath</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="artboard" id="sheet-2" data-sheet="2">
+  <header class="sheet-header">
+    <div>
+      <div class="brand-lockup">
+        <span data-icon="mascot" data-size="28"></span>
+        <span class="brand-name">zaoka</span>
+      </div>
+      <h1 class="sheet-title">02 — Component Library &amp; Micro Data Viz</h1>
+      <p class="sheet-sub">Hand-drawn parentheses ( ) replace pill buttons; unified 1.75px stroke icons and six miniature data visualizations turn stats into keepsakes.</p>
+    </div>
+    <div class="sheet-meta">
+      <div>INTERACTION: 120ms PRESS · 180ms BRACKET</div>
+      <div>STATES: DEFAULT · HOVER · PRESSED · DISABLED</div>
+      <div>NO PILL-IN-PILL · NO STOCK EMOJI CHROME</div>
+    </div>
+  </header>
+
+  <div class="comp-top-grid">
+    <div>
+      <div class="section-label">Parenthesis Action Buttons <span>Signature Affordance · All States</span></div>
+      <div class="wobbly-box btn-showcase" data-wobbly="#d6d6d6">
+        <div class="state-cell">
+          <div class="paren-btn"><span data-bracket="left"></span><span>Reveal my year</span><span data-bracket="right"></span></div>
+          <span class="state-tag">Default CTA</span>
+        </div>
+        <div class="state-cell">
+          <div class="paren-btn hover-state"><span data-bracket="left"></span><span>Reveal my year</span><span data-bracket="right"></span></div>
+          <span class="state-tag">Hover (+2px spread)</span>
+        </div>
+        <div class="state-cell">
+          <div class="paren-btn pressed-state"><span data-bracket="left"></span><span>Reveal my year</span><span data-bracket="right"></span></div>
+          <span class="state-tag">Pressed (scale 0.97)</span>
+        </div>
+        <div class="state-cell">
+          <div class="paren-btn"><span data-bracket="left"></span><span data-icon="share" data-size="18"></span><span>Share</span><span data-bracket="right"></span></div>
+          <span class="state-tag">With Leading Icon</span>
+        </div>
+        <div class="state-cell">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div class="paren-btn" style="font-size:17px;"><span data-bracket="left"></span><span>still</span><span data-bracket="right"></span></div>
+            <span style="font-family:var(--font-display);font-size:17px;color:var(--text-muted);">moving</span>
+          </div>
+          <span class="state-tag">Segmented Toggle</span>
+        </div>
+        <div class="state-cell">
+          <div class="paren-btn disabled-state"><span data-bracket="left"></span><span>Reveal my year</span><span data-bracket="right"></span></div>
+          <span class="state-tag">Disabled (40%)</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">Navigation, Period &amp; Story Progress <span>Quiet Chrome</span></div>
+      <div class="wobbly-box" data-wobbly="#d6d6d6" style="padding:18px 22px;display:flex;flex-direction:column;gap:18px;">
+        <div>
+          <div class="state-tag" style="margin-bottom:8px;">Story Progress Bar (9 wavy dashes · active slide marker fill)</div>
+          <svg width="100%" height="12" viewBox="0 0 520 12" id="story-progress-demo"></svg>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:10px;border-top:1px dashed var(--border-subtle);">
+          <div>
+            <div class="state-tag" style="margin-bottom:6px;">Period Switcher</div>
+            <div class="period-row" style="gap:28px;font-size:21px;">
+              <span style="color:var(--text-muted);">d</span>
+              <span style="color:var(--text-primary);">m</span>
+              <span style="color:var(--text-muted);">y</span>
+            </div>
+          </div>
+          <div>
+            <div class="state-tag" style="margin-bottom:6px;">Date Stepper</div>
+            <div class="date-stepper" style="margin-top:0;font-size:18px;">
+              <span style="color:var(--text-primary);">&lt;</span>
+              <span data-icon="calendar" data-size="18" data-color="#d55d1c"></span>
+              <span>2026/12</span>
+              <span style="color:var(--border-subtle);">&gt;</span>
+            </div>
+          </div>
+          <div>
+            <div class="state-tag" style="margin-bottom:6px;">Inline Meta</div>
+            <div class="meta-row" style="gap:16px;font-size:16px;">
+              <span class="meta-pair"><span data-icon="hash" data-size="15" data-color="#d55d1c"></span>9</span>
+              <span class="meta-pair"><span data-icon="pace" data-size="16" data-color="#d55d1c"></span>5'57"</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="comp-mid-grid">
+    <div>
+      <div class="section-label">Share Card Style &amp; Export Dock <span>Ink Mode · Canvas Mode · Export</span></div>
+      <div class="wobbly-box" data-wobbly="#d6d6d6" style="padding:20px 24px;display:flex;flex-direction:column;gap:18px;">
+        <div class="dock-row" style="padding:0;">
+          <div class="swatch-group">
+            <span class="state-tag" style="margin-right:4px;">Ink:</span>
+            <div style="display:inline-flex;align-items:center;gap:6px;">
+              <span data-bracket="left" data-h="26"></span>
+              <span data-icon="flower" data-size="22"></span>
+              <span data-bracket="right" data-h="26"></span>
+            </div>
+            <div class="dot-swatch" style="background:#282828;"></div>
+            <div class="dot-swatch" style="background:#ececec;border:1px solid #cfcfcf;"></div>
+          </div>
+          <div class="swatch-group">
+            <span class="state-tag" style="margin-right:4px;">Canvas:</span>
+            <div class="sq-swatch" style="background:#171717;"></div>
+            <div style="display:inline-flex;align-items:center;gap:6px;">
+              <span data-bracket="left" data-h="26"></span>
+              <div class="sq-swatch" style="background:#f2f2f2;border:1px solid #d4d4d4;"></div>
+              <span data-bracket="right" data-h="26"></span>
+            </div>
+            <div class="sq-swatch checker"></div>
+          </div>
+        </div>
+        <div class="dock-row" style="padding:12px 0 0;border-top:1px dashed var(--border-subtle);">
+          <div style="display:flex;align-items:center;gap:18px;">
+            <div class="paren-btn" style="font-size:17px;padding:2px 4px;"><span data-bracket="left" data-h="24"></span><span>still</span><span data-bracket="right" data-h="24"></span></div>
+            <span style="font-family:var(--font-display);font-size:17px;color:var(--text-muted);">moving</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:22px;">
+            <span data-icon="copy" data-size="22"></span>
+            <span data-icon="download" data-size="22"></span>
+            <span data-icon="instagram" data-size="22"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">Hand-Drawn Iconography <span>1.75px Unified Stroke · Round Caps</span></div>
+      <div class="wobbly-box icon-grid" data-wobbly="#d6d6d6">
+        <div class="icon-item"><span data-icon="bento" data-size="22"></span><span class="icon-label">bento</span></div>
+        <div class="icon-item"><span data-icon="share" data-size="22"></span><span class="icon-label">share</span></div>
+        <div class="icon-item"><span data-icon="more" data-size="22"></span><span class="icon-label">more</span></div>
+        <div class="icon-item"><span data-icon="close" data-size="20"></span><span class="icon-label">close</span></div>
+        <div class="icon-item"><span data-icon="calendar" data-size="22" data-color="#d55d1c"></span><span class="icon-label">calendar</span></div>
+        <div class="icon-item"><span data-icon="pace" data-size="22" data-color="#d55d1c"></span><span class="icon-label">pace</span></div>
+        <div class="icon-item"><span data-icon="timer" data-size="22" data-color="#d55d1c"></span><span class="icon-label">timer</span></div>
+        <div class="icon-item"><span data-icon="hash" data-size="20" data-color="#d55d1c"></span><span class="icon-label">count</span></div>
+        <div class="icon-item"><span data-icon="pause" data-size="20"></span><span class="icon-label">pause</span></div>
+        <div class="icon-item"><span data-icon="copy" data-size="22"></span><span class="icon-label">copy</span></div>
+        <div class="icon-item"><span data-icon="download" data-size="22"></span><span class="icon-label">save</span></div>
+        <div class="icon-item"><span data-icon="instagram" data-size="22"></span><span class="icon-label">story</span></div>
+        <div class="icon-item"><span data-icon="battery" data-size="34"></span><span class="icon-label">battery</span></div>
+        <div class="icon-item"><span data-icon="mascot" data-size="26"></span><span class="icon-label">mascot</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-block">
+    <div class="section-label">Bento Stat Cards &amp; Micro Data Visualizations <span>6 Marker Families · Flat Paper + Wobbly Outline</span></div>
+    <div class="bento-6">
+      <div class="bento-card wobbly-box" data-wobbly="#d55d1c">
+        <div class="bento-eyebrow" style="color:#e1ad91;">Total distance</div>
+        <div class="bento-stat" style="color:#d55d1c;">991.4 km</div>
+        <div class="bento-viz" data-viz="bars"></div>
+      </div>
+      <div class="bento-card wobbly-box" data-wobbly="#4b7cf0">
+        <div class="bento-eyebrow" style="color:#8da5e0;">Longest streak</div>
+        <div class="bento-stat" style="color:#4b7cf0;">4 days</div>
+        <div class="bento-viz" data-viz="streak"></div>
+      </div>
+      <div class="bento-card wobbly-box" data-wobbly="#1c926d">
+        <div class="bento-eyebrow" style="color:#7eb9a7;">Longest run</div>
+        <div class="bento-stat" style="color:#1c926d;">21.4 km</div>
+        <div class="bento-viz" data-viz="route"></div>
+      </div>
+      <div class="bento-card wobbly-box" data-wobbly="#e521a8">
+        <div class="bento-eyebrow" style="color:#e391cd;">Days active</div>
+        <div class="bento-stat" style="color:#e521a8;">116 days</div>
+        <div class="bento-viz" data-viz="blobs"></div>
+      </div>
+      <div class="bento-card wobbly-box" data-wobbly="#e7b429">
+        <div class="bento-eyebrow" style="color:#e7d295;">When you run</div>
+        <div class="bento-stat" style="color:#d6a116;">Mornings</div>
+        <div class="bento-viz" data-viz="clock"></div>
+      </div>
+      <div class="bento-card wobbly-box" data-wobbly="#9367f1">
+        <div class="bento-eyebrow" style="color:#b097e5;">Favourite day</div>
+        <div class="bento-stat" style="color:#9367f1;">Wednesdays</div>
+        <div class="bento-viz" data-viz="weekdays"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="artboard" id="sheet-3" data-sheet="3">
+  <header class="sheet-header">
+    <div>
+      <div class="brand-lockup">
+        <span data-icon="mascot" data-size="28"></span>
+        <span class="brand-name">zaoka</span>
+      </div>
+      <h1 class="sheet-title">03 — Applied Compositions: Diary, Year Bento &amp; Dark Share</h1>
+      <p class="sheet-sub">Full-scale 376×750 mobile compositions proving the system's whitespace rhythm, six-marker harmony, and Paper Light ↔ Obsidian Dark parity.</p>
+    </div>
+    <div class="sheet-meta">
+      <div>SCREEN A: MONTHLY DIARY (PAPER)</div>
+      <div>SCREEN B: YEAR COLLECTED 3×3 BENTO</div>
+      <div>SCREEN C: OBSIDIAN DARK SHARE CARD</div>
+    </div>
+  </header>
+
+  <div class="phones-stage">
+    <div class="phone-col">
+      <div class="phone-frame">
+        <div class="status-bar">
+          <span>00:21</span>
+          <span data-icon="battery" data-size="38"></span>
+        </div>
+        <div class="app-topbar">
+          <span data-icon="bento" data-size="24"></span>
+          <div style="display:flex;align-items:center;gap:18px;">
+            <span data-icon="share" data-size="21"></span>
+            <span data-icon="more" data-size="21"></span>
+          </div>
+        </div>
+
+        <div style="margin-top:52px;display:flex;justify-content:center;align-items:flex-end;gap:8px;">
+          <span data-polyline="65.6" data-height="86" data-colors="#e7b429,#26bb6e,#4b7cf0,#ca4615"></span>
+          <span style="font-family:var(--font-display);font-size:24px;color:var(--text-muted);margin-bottom:6px;">km</span>
+        </div>
+
+        <div class="meta-row" style="margin-top:20px;">
+          <span class="meta-pair"><span data-icon="hash" data-size="16" data-color="#d55d1c"></span>9</span>
+          <span class="meta-pair"><span data-icon="pace" data-size="18" data-color="#d55d1c"></span>5'57"</span>
+        </div>
+
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;" id="phone-calendar"></div>
+
+        <div style="margin-bottom:6px;">
+          <div class="period-row">
+            <span style="color:var(--text-muted);">d</span>
+            <span style="color:var(--text-primary);">m</span>
+            <span style="color:var(--text-muted);">y</span>
+          </div>
+          <div class="date-stepper">
+            <span style="color:var(--text-primary);">&lt;</span>
+            <span data-icon="calendar" data-size="19" data-color="#d55d1c"></span>
+            <span>2026/12</span>
+            <span style="color:var(--border-subtle);">&gt;</span>
+          </div>
+        </div>
+      </div>
+      <div class="phone-caption">A. Monthly Diary</div>
+      <div class="phone-subcap">Paper Light · Multi-Color Polyline + Dot Calendar</div>
+    </div>
+
+    <div class="phone-col">
+      <div class="phone-frame">
+        <div class="status-bar">
+          <span>00:38</span>
+          <span data-icon="battery" data-size="38"></span>
+        </div>
+        <div style="display:flex;justify-content:flex-end;padding:2px 4px;">
+          <span data-icon="close" data-size="18"></span>
+        </div>
+        <div style="text-align:center;font-family:var(--font-display);font-size:29px;margin-top:6px;">Your 2026, collected.</div>
+
+        <div class="mini-bento-9">
+          <div class="mini-bento-tile wobbly-box" data-wobbly="#d55d1c">
+            <div class="bento-eyebrow" style="color:#e1ad91;">Total distance</div>
+            <div class="bento-stat" style="color:#d55d1c;">991.4 km</div>
+            <div class="bento-viz" data-viz="bars" data-compact="1"></div>
+          </div>
+          <div class="mini-bento-tile wobbly-box" data-wobbly="#4b7cf0">
+            <div class="bento-eyebrow" style="color:#8da5e0;">Passport</div>
+            <div class="bento-stat" style="color:#4b7cf0;">8 countries</div>
+            <div class="bento-viz" data-viz="world" data-compact="1"></div>
+          </div>
+          <div class="mini-bento-tile wobbly-box" data-wobbly="#1c926d">
+            <div class="bento-eyebrow" style="color:#7eb9a7;">Home turf</div>
+            <div class="bento-stat" style="color:#1c926d;">6 cities</div>
+            <div class="bento-viz" data-viz="turf" data-compact="1"></div>
+          </div>
+
+          <div class="mini-bento-tile wobbly-box" data-wobbly="#e521a8">
+            <div class="bento-eyebrow" style="color:#e391cd;">Days active</div>
+            <div class="bento-stat" style="color:#e521a8;">116 days</div>
+            <div class="bento-viz" data-viz="blobs" data-compact="1"></div>
+          </div>
+          <div class="mini-bento-tile wobbly-box" data-wobbly="#e7b429">
+            <div class="bento-eyebrow" style="color:#e7d295;">When you run</div>
+            <div class="bento-stat" style="color:#d6a116;">Mornings</div>
+            <div class="bento-viz" data-viz="clock" data-compact="1"></div>
+          </div>
+          <div class="mini-bento-tile wobbly-box" data-wobbly="#9367f1">
+            <div class="bento-eyebrow" style="color:#b097e5;">Favourite day</div>
+            <div class="bento-stat" style="color:#9367f1;">Wednesdays</div>
+            <div class="bento-viz" data-viz="weekdays" data-compact="1"></div>
+          </div>
+
+          <div class="mini-bento-tile wobbly-box" data-wobbly="#4b7cf0">
+            <div class="bento-eyebrow" style="color:#8da5e0;">Longest streak</div>
+            <div class="bento-stat" style="color:#4b7cf0;">4 days</div>
+            <div class="bento-viz" data-viz="streak" data-compact="1"></div>
+          </div>
+          <div class="mini-bento-tile wobbly-box" data-wobbly="#1c926d">
+            <div class="bento-eyebrow" style="color:#7eb9a7;">Longest run</div>
+            <div class="bento-stat" style="color:#1c926d;">21.4 km</div>
+            <div class="bento-viz" data-viz="route" data-compact="1"></div>
+          </div>
+          <div class="mini-bento-tile wobbly-box" data-wobbly="#9367f1">
+            <div class="bento-eyebrow" style="color:#b097e5;">Average pace</div>
+            <div class="bento-stat" style="color:#9367f1;">6'20" /km</div>
+            <div class="bento-viz" data-viz="pacebars" data-compact="1"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:auto;display:flex;justify-content:center;padding-bottom:6px;">
+          <div class="paren-btn" style="font-size:19px;">
+            <span data-bracket="left" data-h="32"></span>
+            <span>Reveal my year</span>
+            <span data-bracket="right" data-h="32"></span>
+          </div>
+        </div>
+      </div>
+      <div class="phone-caption">B. Year Collected (3×3 Bento)</div>
+      <div class="phone-subcap">6 Marker Accents · Wobbly Outlines · ( CTA )</div>
+    </div>
+
+    <div class="phone-col">
+      <div class="phone-frame">
+        <div class="status-bar">
+          <span>00:21</span>
+          <span data-icon="battery" data-size="38"></span>
+        </div>
+        <div style="display:flex;justify-content:flex-end;padding:2px 4px;">
+          <span data-icon="close" data-size="18"></span>
+        </div>
+
+        <div class="share-card-dark">
+          <div style="display:flex;align-items:center;gap:7px;margin-bottom:14px;">
+            <span data-icon="mascot" data-size="22" data-color="#f7f5f0"></span>
+            <span style="font-family:var(--font-display);font-size:16px;color:#f7f5f0;">zaoka</span>
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:5px;margin-bottom:18px;">
+            <span data-polyline="991.4" data-height="54" data-colors="#4b7cf0,#26bb6e,#f318b2,#d55d1c,#f0d52e"></span>
+            <span style="font-family:var(--font-display);font-size:15px;color:#9d9d9d;margin-bottom:3px;">km</span>
+          </div>
+          <svg width="260" height="310" viewBox="0 0 260 310" id="dark-tapestry"></svg>
+        </div>
+
+        <div class="dock-row">
+          <div class="swatch-group">
+            <div style="display:inline-flex;align-items:center;gap:5px;">
+              <span data-bracket="left" data-h="24"></span>
+              <span data-icon="flower" data-size="20"></span>
+              <span data-bracket="right" data-h="24"></span>
+            </div>
+            <div class="dot-swatch" style="background:#282828;width:20px;height:20px;"></div>
+            <div class="dot-swatch" style="background:#ececec;border:1px solid #cfcfcf;width:20px;height:20px;"></div>
+          </div>
+          <div class="swatch-group">
+            <div style="display:inline-flex;align-items:center;gap:5px;">
+              <span data-bracket="left" data-h="24"></span>
+              <div class="sq-swatch" style="background:#171717;width:20px;height:20px;"></div>
+              <span data-bracket="right" data-h="24"></span>
+            </div>
+            <div class="sq-swatch" style="background:#f2f2f2;border:1px solid #d4d4d4;width:20px;height:20px;"></div>
+            <div class="sq-swatch checker" style="width:20px;height:20px;"></div>
+          </div>
+        </div>
+        <div class="dock-row" style="margin-top:8px;">
+          <div style="display:flex;align-items:center;gap:16px;">
+            <div class="paren-btn" style="font-size:17px;padding:0;"><span data-bracket="left" data-h="22"></span><span>still</span><span data-bracket="right" data-h="22"></span></div>
+            <span style="font-family:var(--font-display);font-size:17px;color:var(--text-muted);">moving</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:18px;">
+            <span data-icon="copy" data-size="20"></span>
+            <span data-icon="download" data-size="20"></span>
+            <span data-icon="instagram" data-size="20"></span>
+          </div>
+        </div>
+      </div>
+      <div class="phone-caption">C. Obsidian Dark Share Card</div>
+      <div class="phone-subcap">Dark #171717 Theme · Marigold Route Tapestry</div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var sheetParam = params.get("sheet");
+  if (sheetParam) {
+    document.body.classList.add("single-sheet");
+    var target = document.getElementById("sheet-" + sheetParam);
+    if (target) target.classList.add("active");
+  }
+
+  function mulberry32(a) {
+    return function() {
+      var t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function renderWobblyBorders() {
+    var seed = 42;
+    document.querySelectorAll("[data-wobbly]").forEach(function(el) {
+      var color = el.getAttribute("data-wobbly");
+      var rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      var w = Math.max(40, Math.round(rect.width));
+      var h = Math.max(40, Math.round(rect.height));
+      var r = Math.min(18, Math.round(Math.min(w, h) * 0.14));
+      var rng = mulberry32(seed++);
+      var j = function() { return (rng() - 0.5) * 2.4; };
+      var p = 1.5;
+      var d = [
+        "M " + (r + j()).toFixed(1) + " " + (p + j()).toFixed(1),
+        "Q " + (w * 0.5 + j()).toFixed(1) + " " + (p + j() * 1.1).toFixed(1) + ", " + (w - r + j()).toFixed(1) + " " + (p + j()).toFixed(1),
+        "Q " + (w - p + j()).toFixed(1) + " " + (p + j()).toFixed(1) + ", " + (w - p + j()).toFixed(1) + " " + (r + j()).toFixed(1),
+        "Q " + (w - p + j() * 1.1).toFixed(1) + " " + (h * 0.5 + j()).toFixed(1) + ", " + (w - p + j()).toFixed(1) + " " + (h - r + j()).toFixed(1),
+        "Q " + (w - p + j()).toFixed(1) + " " + (h - p + j()).toFixed(1) + ", " + (w - r + j()).toFixed(1) + " " + (h - p + j()).toFixed(1),
+        "Q " + (w * 0.5 + j()).toFixed(1) + " " + (h - p + j() * 1.1).toFixed(1) + ", " + (r + j()).toFixed(1) + " " + (h - p + j()).toFixed(1),
+        "Q " + (p + j()).toFixed(1) + " " + (h - p + j()).toFixed(1) + ", " + (p + j()).toFixed(1) + " " + (h - r + j()).toFixed(1),
+        "Q " + (p + j() * 1.1).toFixed(1) + " " + (h * 0.5 + j()).toFixed(1) + ", " + (p + j()).toFixed(1) + " " + (r + j()).toFixed(1),
+        "Q " + (p + j()).toFixed(1) + " " + (p + j()).toFixed(1) + ", " + (r + j()).toFixed(1) + " " + (p + j()).toFixed(1)
+      ].join(" ");
+      var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "frame-svg");
+      svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+      svg.innerHTML = '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>';
+      el.prepend(svg);
+    });
+  }
+
+  document.querySelectorAll("[data-bracket]").forEach(function(el) {
+    var side = el.getAttribute("data-bracket");
+    var h = Number(el.getAttribute("data-h") || 28);
+    var w = Math.round(h * 0.36);
+    var path = side === "left"
+      ? ("M " + (w - 1) + " 2 Q 2 " + (h * 0.48) + ", " + (w - 1.5) + " " + (h - 2))
+      : ("M 1.5 2 Q " + (w - 2) + " " + (h * 0.52) + ", 1 " + (h - 2));
+    el.innerHTML = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" style="display:block;"><path d="' + path + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  });
+
+  var DIGIT_PATHS = {
+    "0": "M 18 4 L 30 10 L 34 32 L 28 54 L 16 60 L 5 52 L 3 28 L 8 10 Z",
+    "1": "M 6 14 L 19 4 L 18 59",
+    "4": "M 26 4 L 5 38 L 35 38 M 27 20 L 26 60",
+    "5": "M 32 5 L 8 6 L 6 28 L 22 26 L 33 36 L 30 52 L 18 60 L 4 53",
+    "6": "M 28 5 L 12 10 L 4 30 L 6 52 L 19 60 L 33 52 L 34 36 L 20 29 L 6 36",
+    "9": "M 32 24 L 22 33 L 8 28 L 4 14 L 16 4 L 31 10 L 34 26 L 22 60",
+    ".": "M 6 56 L 6.1 56"
+  };
+  var DIGIT_WIDTHS = { "0": 38, "1": 24, "4": 38, "5": 38, "6": 38, "9": 38, ".": 12 };
+
+  document.querySelectorAll("[data-polyline]").forEach(function(el) {
+    var str = el.getAttribute("data-polyline");
+    var targetH = Number(el.getAttribute("data-height") || 68);
+    var colors = (el.getAttribute("data-colors") || "#e7b429,#26bb6e,#4b7cf0,#ca4615").split(",");
+    var scale = targetH / 64;
+    var x = 2;
+    var parts = [];
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      var d = DIGIT_PATHS[ch] || "";
+      var c = colors[i % colors.length];
+      var sw = ch === "." ? 7.5 : 4.6;
+      parts.push('<g transform="translate(' + x + ', 0)"><path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"/></g>');
+      x += (DIGIT_WIDTHS[ch] || 36) + 5;
+    }
+    var totalW = Math.round(x * scale);
+    el.innerHTML = '<svg width="' + totalW + '" height="' + targetH + '" viewBox="0 0 ' + x + ' 64" style="display:block;overflow:visible;">' + parts.join("") + '</svg>';
+  });
+
+  function iconSvg(name, size, color) {
+    var c = color || "#282828";
+    var s = size || 20;
+    if (name === "mascot") return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 32 32" fill="none"><path d="M 10 9 L 23 8 L 12 20 L 24 19" stroke="' + c + '" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="12" r="1.2" fill="' + c + '"/><path d="M 11 23 L 8 27 M 19 22 L 23 26 M 3 13 L 7 13 M 4 17 L 7 17" stroke="' + c + '" stroke-width="1.75" stroke-linecap="round"/></svg>';
+    if (name === "bento") return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="2.5" width="5" height="5" rx="1.2" stroke="#1c926d" stroke-width="1.75"/><rect x="9.5" y="2.5" width="5" height="5" rx="1.2" stroke="#e521a8" stroke-width="1.75"/><rect x="16.5" y="2.5" width="5" height="5" rx="1.2" stroke="#d55d1c" stroke-width="1.75"/><rect x="2.5" y="9.5" width="5" height="5" rx="1.2" stroke="#4b7cf0" stroke-width="1.75"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2" stroke="#9367f1" stroke-width="1.75"/><rect x="16.5" y="9.5" width="5" height="5" rx="1.2" stroke="#e7b429" stroke-width="1.75"/><rect x="2.5" y="16.5" width="5" height="5" rx="1.2" stroke="#e521a8" stroke-width="1.75"/><rect x="9.5" y="16.5" width="5" height="5" rx="1.2" stroke="#9367f1" stroke-width="1.75"/><rect x="16.5" y="16.5" width="5" height="5" rx="1.2" stroke="#4b7cf0" stroke-width="1.75"/></svg>';
+    if (name === "share") return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none"><path d="M 12 4 L 12 15 M 8 8 L 12 4 L 16 8 M 6 13 L 6 19 Q 12 20, 18 19 L 18 13" stroke="' + c + '" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    if (name === "more") return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none"><circle cx="5.5" cy="12" r="1.8" fill="' + c + '"/><circle cx="12" cy="11.8" r="1.8" fill="' + c + '"/><circle cx="18.5" cy="12.2" r="1.8" fill="' + c + '"/></svg>';
+    if (name === "close") return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none"><path d="M 6 6 Q 12 12.5, 18 18 M 18 6 Q 11.5 12, 6 18" stroke="' + c + '" stroke-width="2" stroke-linecap="round"/></svg>';
+    if (name === "calendar") return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none"><path d="M 4 7 Q 12 6.5, 20 7 L 19.5 19 Q 12 19.6, 4.5 19 Z M 4.5 11 L 19.5 11 M 8 4 L 8 7.5 M 16 4 L 16 7.5" stroke="' + c + '" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    if (name === "pace") return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none"><path d="M 3 16 A 9 9 0 0 1 21 16 Z M 12 16 L 16 10" stroke="' + c + '" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    if (name === "timer") return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13.5" r="7" stroke="' + c + '" stroke-width="1.85"/><path d="M 10 4 L 14 4 M 12 4 L 12 6.5 M 12 13.5 L 15 10.5" stroke="' + c + '" stroke-width="1.85" stroke-linecap="round"/></svg>';
+    if (name === "hash") return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none"><path d="M 9 5 L 7 19 M 16 5 L 14 19 M 4.5 9.5 L 19.5 9.5 M 4 14.5 L 19 14.5" stroke="' + c + '" stroke-width="1.9" stroke-linecap="round"/></svg>';
+    if (name === "pause") return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none"><path d="M 9 6 L 9 18 M 15 6 L 15 18" stroke="' + c + '" stroke-width="2.1" stroke-linecap="round"/></svg>';
+    if (name === "copy") return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none"><path d="M 9 9 L 19 9 L 19 19 L 9 19 Z M 5 15 L 5 5 L 15 5" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    if (name === "download") return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none"><path d="M 12 4 L 12 15 M 8 11 L 12 15 L 16 11 M 5 19 Q 12 19.6, 19 19" stroke="' + c + '" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    if (name === "instagram") return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none"><path d="M 5 7 Q 12 5.8, 19 7 Q 20 12, 19 18 Q 12 19.2, 5 18 Q 4 12, 5 7 Z" stroke="' + c + '" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.2" stroke="' + c + '" stroke-width="1.75"/><circle cx="16.5" cy="8.5" r="1" fill="' + c + '"/></svg>';
+    if (name === "battery") return '<svg width="' + s + '" height="' + Math.round(s * 0.52) + '" viewBox="0 0 42 22" fill="none"><path d="M 4 5 Q 19 3.5, 34 5 Q 36 11, 34 17 Q 19 18.5, 4 17 Q 2.5 11, 4 5 Z" stroke="#26bb6e" stroke-width="1.85" stroke-linejoin="round"/><path d="M 36.5 8.5 Q 39 11, 36.5 13.5" stroke="#26bb6e" stroke-width="1.85" stroke-linecap="round"/><text x="9" y="14.5" font-family="Schoolbell, cursive" font-size="10.5" fill="#26bb6e">70⚡</text></svg>';
+    if (name === "flower") return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="5.5" r="2.6" fill="#d55d1c"/><circle cx="17.8" cy="9" r="2.6" fill="#e7b429"/><circle cx="16" cy="16" r="2.6" fill="#e521a8"/><circle cx="8" cy="16" r="2.6" fill="#9367f1"/><circle cx="6.2" cy="9" r="2.6" fill="#4b7cf0"/><circle cx="12" cy="11.5" r="2.2" fill="#1c926d"/></svg>';
+    return "";
+  }
+  document.querySelectorAll("[data-icon]").forEach(function(el) {
+    el.innerHTML = iconSvg(el.getAttribute("data-icon"), Number(el.getAttribute("data-size") || 20), el.getAttribute("data-color"));
+  });
+
+  var sp = document.getElementById("story-progress-demo");
+  if (sp) {
+    var out = "";
+    for (var i = 0; i < 9; i++) {
+      var x0 = i * 58 + 2;
+      var x1 = x0 + 50;
+      var col = i < 3 ? "#282828" : "#d6d6d6";
+      out += '<path d="M ' + x0 + ' 6 Q ' + ((x0 + x1) / 2) + ' ' + (i % 2 ? 4.5 : 7.5) + ', ' + x1 + ' 6" fill="none" stroke="' + col + '" stroke-width="2.6" stroke-linecap="round"/>';
+      if (i === 3) {
+        out += '<path d="M ' + x0 + ' 6 Q ' + (x0 + 14) + ' 4.8, ' + (x0 + 28) + ' 6" fill="none" stroke="#e521a8" stroke-width="2.8" stroke-linecap="round"/>';
+      }
+    }
+    sp.innerHTML = out;
+  }
+
+  function renderViz(type, compact) {
+    var w = compact ? 86 : 160;
+    var h = compact ? 64 : 112;
+    if (type === "bars") {
+      var vals = [0.05, 0.05, 0.36, 0.58, 0.61, 0.70, 0.68, 0.76, 0.88, 1.0, 0.72, 0.44];
+      var gap = w / vals.length;
+      var sw = compact ? 3.5 : 6.5;
+      var bars = vals.map(function(v, i) {
+        var x = gap * i + gap * 0.5;
+        var bh = Math.max(2, v * (h - 14));
+        var col = i === 9 ? "#e7b429" : (v < 0.1 ? "#e1ad91" : "#ca4615");
+        return '<path d="M ' + x.toFixed(1) + ' ' + (h - 6) + ' Q ' + (x + (i % 2 ? 0.7 : -0.7)).toFixed(1) + ' ' + (h - 6 - bh * 0.5).toFixed(1) + ', ' + x.toFixed(1) + ' ' + (h - 6 - bh).toFixed(1) + '" stroke="' + col + '" stroke-width="' + sw + '" stroke-linecap="round" fill="none"/>';
+      }).join("");
+      return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + bars + '</svg>';
+    }
+    if (type === "streak") {
+      var cols = 6, rows = 4;
+      var dx = w / (cols + 1), dy = h / (rows + 1);
+      var filled = { "1,2": 1, "1,3": 1, "1,4": 1, "1,5": 1 };
+      var open = { "0,4": 1, "0,5": 1, "1,0": 1, "2,2": 1, "2,4": 1, "3,1": 1, "3,4": 1 };
+      var dots = "";
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < cols; c++) {
+          var cx = (c + 1) * dx, cy = (r + 1) * dy;
+          var k = r + "," + c;
+          var rad = compact ? 2.8 : 4.8;
+          if (filled[k]) dots += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rad + '" fill="#4b7cf0"/>';
+          else if (open[k]) dots += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (rad - 0.4) + '" fill="none" stroke="#4b7cf0" stroke-width="1.35"/>';
+          else dots += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (rad * 0.72) + '" fill="#d6d6d6"/>';
+        }
+      }
+      return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + dots + '</svg>';
+    }
+    if (type === "route") {
+      var sw2 = compact ? 2.2 : 3.2;
+      return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 100 80" fill="none"><path d="M 42 70 L 45 58 L 30 50 L 28 36 L 36 22 L 46 14 L 54 18 L 66 13 L 74 25 L 70 40 L 58 50 L 52 62 L 43 72" stroke="#1c926d" stroke-width="' + sw2 + '" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="13" r="3" fill="#1c926d"/></svg>';
+    }
+    if (type === "blobs") {
+      var counts = [2, 2, 7, 12, 15, 11, 11, 11, 12, 16, 13, 8];
+      var outB = "";
+      var dxB = w / 4, dyB = h / 3;
+      counts.forEach(function(n, idx) {
+        var c = idx % 4, r = Math.floor(idx / 4);
+        var cx = c * dxB + dxB * 0.5, cy = r * dyB + dyB * 0.5;
+        var rad = (compact ? 2.5 : 4.5) + (n / 16) * (compact ? 5.2 : 9.5);
+        if (idx === 9) {
+          var pts = [];
+          for (var k = 0; k < 24; k++) {
+            var ang = (k / 24) * Math.PI * 2;
+            var rr = k % 2 === 0 ? rad * 1.15 : rad * 0.78;
+            pts.push((cx + Math.cos(ang) * rr).toFixed(1) + "," + (cy + Math.sin(ang) * rr).toFixed(1));
+          }
+          outB += '<polygon points="' + pts.join(" ") + '" fill="#282828"/>';
+        } else {
+          outB += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + (rad * 1.04).toFixed(1) + '" ry="' + (rad * 0.92).toFixed(1) + '" transform="rotate(' + ((idx * 19) % 40 - 20) + ' ' + cx + ' ' + cy + ')" fill="#e521a8"/>';
+        }
+      });
+      return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + outB + '</svg>';
+    }
+    if (type === "clock") {
+      var cxC = w / 2, cyC = h / 2, R = Math.min(w, h) * 0.42;
+      var rng = mulberry32(99);
+      var rings = [0.4, 0.6, 0.8, 1.0].map(function(f) {
+        return '<circle cx="' + cxC + '" cy="' + cyC + '" r="' + (R * f).toFixed(1) + '" fill="none" stroke="#e7d295" stroke-width="0.8" opacity="0.65"/>';
+      }).join("");
+      var dotsC = "";
+      for (var iC = 0; iC < 48; iC++) {
+        var isMorning = iC < 30;
+        var angC = isMorning ? (0.1 + rng() * 1.15) : (2.2 + rng() * 2.1);
+        var rrC = R * (0.38 + rng() * 0.58);
+        var xC = cxC + Math.cos(angC) * rrC, yC = cyC + Math.sin(angC) * rrC;
+        var colC = isMorning ? (rng() > 0.3 ? "#d55d1c" : "#e7b429") : "#e7b429";
+        dotsC += '<circle cx="' + xC.toFixed(1) + '" cy="' + yC.toFixed(1) + '" r="' + (compact ? 1.5 : 2.5) + '" fill="' + colC + '"/>';
+      }
+      return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + rings + dotsC + '</svg>';
+    }
+    if (type === "weekdays") {
+      var heights = [5, 4, 7, 6, 6, 4, 5];
+      var labels = ["M","T","W","T","F","S","S"];
+      var dxW = w / 7;
+      var outW = "";
+      heights.forEach(function(cnt, i) {
+        var cx = i * dxW + dxW * 0.5;
+        var col = i === 2 ? "#e521a8" : "#9367f1";
+        for (var k = 0; k < cnt; k++) {
+          var cy = h - (compact ? 15 : 22) - k * (compact ? 6.2 : 10.5);
+          outW += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (compact ? 1.9 : 3.2) + '" fill="' + col + '"/>';
+        }
+        outW += '<text x="' + cx + '" y="' + (h - 2) + '" text-anchor="middle" font-family="Schoolbell, cursive" font-size="' + (compact ? 8 : 11) + '" fill="#9367f1">' + labels[i] + '</text>';
+      });
+      return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + outW + '</svg>';
+    }
+    if (type === "world") {
+      var rngW = mulberry32(12);
+      var outM = "";
+      var clusters = [[16,20,14,16],[42,18,22,18],[68,26,14,14],[22,42,10,14],[46,40,12,14]];
+      for (var y = 8; y < h - 6; y += 4.5) {
+        for (var x = 6; x < w - 6; x += 4.5) {
+          var hit = clusters.some(function(cl) { return Math.abs(x - cl[0]) < cl[2] && Math.abs(y - cl[1]) < cl[3] && rngW() > 0.22; });
+          if (hit) {
+            var hot = (x > 36 && x < 54 && y > 12 && y < 28) || (x > 70 && y > 22 && y < 34);
+            outM += '<circle cx="' + x + '" cy="' + y + '" r="1.35" fill="' + (hot ? "#e7b429" : "#8da5e0") + '"/>';
+          }
+        }
+      }
+      return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + outM + '</svg>';
+    }
+    if (type === "turf") {
+      var rngT = mulberry32(77);
+      var outT = "";
+      for (var yT = 8; yT < h - 4; yT += 4) {
+        for (var xT = 22; xT < w - 18; xT += 4) {
+          var dxT = (xT - w * 0.52) / 16, dyT = (yT - h * 0.52) / 26;
+          if (dxT * dxT + dyT * dyT < 0.85 && rngT() > 0.28) {
+            var hotT = xT > w * 0.5 && yT > h * 0.6;
+            outT += '<circle cx="' + xT + '" cy="' + yT + '" r="1.3" fill="' + (hotT ? "#e521a8" : "#1c926d") + '"/>';
+          }
+        }
+      }
+      return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + outT + '</svg>';
+    }
+    if (type === "pacebars") {
+      var ws = [0.85, 0.45, 0.42, 0.34, 0.55, 0.78, 0.82, 0.90];
+      var outP = ws.map(function(f, i) {
+        var yP = 10 + i * 6.5;
+        var colP = i === 7 ? "#e7b429" : "#9367f1";
+        return '<line x1="6" y1="' + yP + '" x2="' + (6 + f * (w - 14)).toFixed(1) + '" y2="' + yP + '" stroke="' + colP + '" stroke-width="2.2" stroke-linecap="round"/>';
+      }).join("");
+      return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + outP + '</svg>';
+    }
+    return "";
+  }
+  document.querySelectorAll("[data-viz]").forEach(function(el) {
+    el.innerHTML = renderViz(el.getAttribute("data-viz"), el.getAttribute("data-compact") === "1");
+  });
+
+  var cal = document.getElementById("phone-calendar");
+  if (cal) {
+    var days = ["S","M","T","W","T","F","S"];
+    var active = { 5: 1, 6: 1, 9: 1, 12: 1, 16: 1, 18: 1, 21: 1, 23: 1 };
+    var svgC = '<svg width="290" height="230" viewBox="0 0 290 230">';
+    days.forEach(function(d, i) {
+      svgC += '<text x="' + (24 + i * 40) + '" y="20" text-anchor="middle" font-family="Schoolbell, cursive" font-size="15" fill="#9d9d9d">' + d + '</text>';
+    });
+    for (var day = 1; day <= 31; day++) {
+      var slot = day + 1;
+      var c = slot % 7, r = Math.floor(slot / 7);
+      var cx = 24 + c * 40, cy = 58 + r * 36;
+      var col = active[day] ? "#e7b429" : "#a9a9a9";
+      svgC += '<circle cx="' + cx + '" cy="' + cy + '" r="5.2" fill="' + col + '"/>';
+    }
+    svgC += '</svg>';
+    cal.innerHTML = svgC;
+  }
+
+  var tap = document.getElementById("dark-tapestry");
+  if (tap) {
+    var rngTap = mulberry32(2026);
+    var colsTap = 8, rowsTap = 9;
+    var outTap = "";
+    for (var rT = 0; rT < rowsTap; rT++) {
+      for (var cT = 0; cT < colsTap; cT++) {
+        if (rT === rowsTap - 1 && cT > 4) continue;
+        var ox = 16 + cT * 30;
+        var oy = 16 + rT * 32;
+        var isLoop = rngTap() > 0.65;
+        var dT = "M " + ox + " " + oy;
+        var px = ox, py = oy;
+        var steps = isLoop ? 6 : 4;
+        for (var sT = 0; sT < steps; sT++) {
+          px += (rngTap() - 0.35) * 10;
+          py += (rngTap() - 0.35) * 10;
+          dT += " L " + px.toFixed(1) + " " + py.toFixed(1);
+        }
+        if (isLoop) dT += " Z";
+        outTap += '<path d="' + dT + '" fill="none" stroke="#f0d52e" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>';
+      }
+    }
+    tap.innerHTML = outTap;
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(renderWobblyBorders);
+  } else {
+    window.addEventListener("load", renderWobblyBorders);
+  }
+})();
+</script>
+</body>
+</html>
