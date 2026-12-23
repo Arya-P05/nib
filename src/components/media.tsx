@@ -9,6 +9,61 @@ import { Action, Frame, Hand, Icon } from './ink';
 
 const webNoOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as Record<string, unknown>) : undefined;
 
+async function blobUriToDataUrl(uri: string): Promise<string> {
+  const response = await fetch(uri);
+  const blob = await response.blob();
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === 'string') resolve(reader.result);
+      else reject(new Error('Could not read media blob'));
+    };
+    reader.onerror = () => reject(new Error('Could not read media blob'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function persistWebPhoto(uri: string): Promise<string> {
+  if (!uri.startsWith('blob:')) return uri;
+  if (typeof window === 'undefined' || typeof document === 'undefined') return uri;
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new window.Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Image load failed'));
+      el.src = uri;
+    });
+    const maxDim = 1200;
+    const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    const width = Math.max(1, Math.round((img.naturalWidth || 800) * scale));
+    const height = Math.max(1, Math.round((img.naturalHeight || 600) * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.drawImage(img, 0, 0, width, height);
+      return canvas.toDataURL('image/jpeg', 0.82);
+    }
+  } catch {
+    // Fall back to direct blob data URL conversion below
+  }
+  try {
+    return await blobUriToDataUrl(uri);
+  } catch {
+    return uri;
+  }
+}
+
+async function persistWebAudio(uri: string): Promise<string> {
+  if (Platform.OS !== 'web' || !uri.startsWith('blob:')) return uri;
+  try {
+    return await blobUriToDataUrl(uri);
+  } catch {
+    return uri;
+  }
+}
+
 export function Wave({ values, color }: { values: number[]; color: string }) {
   return (
     <Svg width="100%" height={28} viewBox="0 0 220 28" preserveAspectRatio="none">
@@ -34,7 +89,9 @@ export function Recorder({ onAdd, onCancel }: { onAdd: (v: VoiceMemo) => void; o
   const recorder = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, directory: 'document', isMeteringEnabled: true });
   const state = useAudioRecorderState(recorder, 100);
   const samples = useRef<number[]>([]);
+  const startedAtRef = useRef<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (state.isRecording && state.metering !== undefined) {
@@ -43,29 +100,46 @@ export function Recorder({ onAdd, onCancel }: { onAdd: (v: VoiceMemo) => void; o
   }, [state]);
 
   async function start() {
+    setError('');
     try {
       const permission = await AudioModule.requestRecordingPermissionsAsync();
       if (!permission.granted) {
+        setError('Enable microphone access to record a voice memo.');
         Alert.alert('Microphone access needed', 'Enable microphone access to record a voice memo.');
         return;
       }
-      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      try {
+        await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      } catch {
+        // Non-fatal on web or environments without audio session mode
+      }
       samples.current = [];
       await recorder.prepareToRecordAsync();
+      startedAtRef.current = Date.now();
       recorder.record();
     } catch {
+      setError('Recording unavailable. Check microphone permissions and try again.');
       Alert.alert('Recording unavailable', 'Please try again.');
     }
   }
 
   async function stop() {
     setBusy(true);
+    setError('');
     try {
-      const durationMs = state.durationMillis;
+      const statusBeforeStop = recorder.getStatus?.();
+      const elapsedMs = startedAtRef.current ? Math.max(0, Date.now() - startedAtRef.current) : 0;
+      const durationMs = Math.max(state.durationMillis || 0, statusBeforeStop?.durationMillis || 0, elapsedMs);
       await recorder.stop();
-      const uri = recorder.uri;
-      await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
-      if (!uri) throw new Error('No recording');
+      startedAtRef.current = null;
+      const rawUri = recorder.uri || recorder.getStatus?.().url || statusBeforeStop?.url;
+      try {
+        await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+      } catch {
+        // Non-fatal; never discard a valid recording
+      }
+      if (!rawUri) throw new Error('No recording');
+      const uri = await persistWebAudio(rawUri);
       const a = samples.current;
       const waveform = Array.from({ length: 22 }, (_, i) => {
         const chunk = a.slice(Math.floor((i * a.length) / 22), Math.max(Math.floor(((i + 1) * a.length) / 22), Math.floor((i * a.length) / 22) + 1));
@@ -73,6 +147,7 @@ export function Recorder({ onAdd, onCancel }: { onAdd: (v: VoiceMemo) => void; o
       });
       onAdd({ id: id(), uri, durationMs, waveform, caption: '' });
     } catch {
+      setError('Recording could not be saved. Please try again.');
       Alert.alert('Recording could not be saved');
     } finally {
       setBusy(false);
@@ -85,6 +160,7 @@ export function Recorder({ onAdd, onCancel }: { onAdd: (v: VoiceMemo) => void; o
       <Hand style={{ color: '#707070' }}>
         {Math.floor(state.durationMillis / 60000)}:{String(Math.floor(state.durationMillis / 1000) % 60).padStart(2, '0')}
       </Hand>
+      {error.length > 0 && <Hand style={{ fontSize: 14, color: inks.vermilion.color, textAlign: 'center' }}>{error}</Hand>}
       <Action small label={state.isRecording ? 'Stop & attach' : 'Start recording'} disabled={busy} onPress={() => void (state.isRecording ? stop() : start())} />
       {!state.isRecording && (
         <Pressable accessibilityRole="button" onPress={onCancel} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 }}>
@@ -100,11 +176,13 @@ export function MemoCard({
   ink,
   onChange,
   onRemove,
+  readOnly = false,
 }: {
   memo: VoiceMemo;
   ink: Ink;
-  onChange: (v: VoiceMemo) => void;
-  onRemove: () => void;
+  onChange?: (v: VoiceMemo) => void;
+  onRemove?: () => void;
+  readOnly?: boolean;
 }) {
   const player = useAudioPlayer(memo.uri);
   const status = useAudioPlayerStatus(player);
@@ -112,7 +190,7 @@ export function MemoCard({
   const [working, setWorking] = useState(false);
 
   useSpeechRecognitionEvent('result', (e) => {
-    if (transcribing.current && e.isFinal) {
+    if (!readOnly && onChange && transcribing.current && e.isFinal) {
       const transcript = e.results[0]?.transcript;
       if (transcript) onChange({ ...memo, transcript: [memo.transcript, transcript].filter(Boolean).join(' ') });
     }
@@ -155,13 +233,14 @@ export function MemoCard({
 
   const color = inks[ink].color;
   return (
-    <Frame color={color} style={{ padding: 12, gap: 6 }}>
+    <Frame color={color} style={{ padding: readOnly ? 10 : 12, gap: 6 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={status.playing ? 'Pause memo' : 'Play memo'}
           hitSlop={10}
-          onPress={() => {
+          onPress={(e) => {
+            e.stopPropagation?.();
             if (status.playing) player.pause();
             else {
               if (status.didJustFinish) void player.seekTo(0);
@@ -177,39 +256,52 @@ export function MemoCard({
         <Hand style={{ color, fontSize: 16 }}>
           {Math.floor(memo.durationMs / 60000)}:{String(Math.floor(memo.durationMs / 1000) % 60).padStart(2, '0')}
         </Hand>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Remove voice memo"
-          hitSlop={12}
-          onPress={onRemove}
-          style={{ width: 28, height: 28, alignItems: 'center', justifyContent: 'center', opacity: 0.55 }}
-        >
-          <Icon name="close" size={14} color="#707070" />
-        </Pressable>
+        {!readOnly && onRemove && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Remove voice memo"
+            hitSlop={12}
+            onPress={onRemove}
+            style={{ width: 28, height: 28, alignItems: 'center', justifyContent: 'center', opacity: 0.55 }}
+          >
+            <Icon name="close" size={14} color="#707070" />
+          </Pressable>
+        )}
       </View>
-      <TextInput
-        value={memo.caption}
-        onChangeText={(caption) => onChange({ ...memo, caption })}
-        placeholder="Voice memo · add a caption"
-        placeholderTextColor={inks[ink].soft}
-        style={[{ fontFamily: 'Schoolbell', fontSize: 16, color }, webNoOutline]}
-      />
+      {!readOnly && onChange ? (
+        <TextInput
+          value={memo.caption}
+          onChangeText={(caption) => onChange({ ...memo, caption })}
+          placeholder="Voice memo · add a caption"
+          placeholderTextColor={inks[ink].soft}
+          style={[{ fontFamily: 'Schoolbell', fontSize: 16, color }, webNoOutline]}
+        />
+      ) : memo.caption.trim().length > 0 ? (
+        <Hand style={{ fontSize: 15, color }}>{memo.caption.trim()}</Hand>
+      ) : null}
       {memo.transcript && <Hand style={{ fontSize: 15, color: '#707070' }}>{memo.transcript}</Hand>}
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={() => void transcribe()}>
-          <Hand style={{ fontSize: 14, color }}>{working ? 'Stop transcription' : 'Transcribe'}</Hand>
-        </Pressable>
-      </View>
+      {!readOnly && (
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => void transcribe()}>
+            <Hand style={{ fontSize: 14, color }}>{working ? 'Stop transcription' : 'Transcribe'}</Hand>
+          </Pressable>
+        </View>
+      )}
     </Frame>
   );
 }
 
 export async function keepPhoto(uri: string) {
-  if (Platform.OS === 'web') return uri;
-  const source = new File(uri);
-  const ext = source.extension || '.jpg';
-  const dest = new File(Paths.document, `photo-${id()}${ext}`);
-  await source.copy(dest);
-  return dest.uri;
+  if (Platform.OS === 'web') return persistWebPhoto(uri);
+  try {
+    const source = new File(uri);
+    const rawExt = source.extension || '.jpg';
+    const ext = rawExt.startsWith('.') ? rawExt : '.' + rawExt;
+    const dest = new File(Paths.document, `photo-${id()}${ext}`);
+    await source.copy(dest);
+    return dest.uri;
+  } catch {
+    return uri;
+  }
 }
 

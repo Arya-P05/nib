@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { FadeIn } from '../components/motion';
 import { Action, Dot, Hand, Icon, IconButton, Numeral } from '../components/ink';
+import { MemoCard } from '../components/media';
 import { PaperSheet } from '../components/sheet';
 import { charcoal, dateKey, inks, monthDays, paper, parseDate, today, words } from '../lib/journal';
 import { useJournal } from '../lib/store';
@@ -184,20 +185,76 @@ export default function Home() {
           )}
 
           {period === 'd' && (
-            <View style={{ marginTop: 28, gap: 12 }}>
+            <View style={{ marginTop: 28, gap: 16 }}>
               {visible.length ? (
                 visible.map((e) => (
-                  <Pressable
-                    key={e.id}
-                    accessibilityRole="button"
-                    onPress={() => router.push({ pathname: '/compose', params: { date: e.dateISO, entryId: e.id } })}
-                    style={{ padding: 12, gap: 4 }}
-                  >
-                    <Hand style={{ color: inks[e.moodInk].color, fontSize: 23 }}>{e.title || 'Untitled entry'}</Hand>
-                    <Text style={{ fontFamily: 'MonaSans', color: '#707070', fontSize: 15, lineHeight: 22 }} numberOfLines={2}>
-                      {e.body}
-                    </Text>
-                  </Pressable>
+                  <View key={e.id} style={{ padding: 12, gap: 10 }}>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => router.push({ pathname: '/compose', params: { date: e.dateISO, entryId: e.id } })}
+                      style={{ gap: 6 }}
+                    >
+                      <Hand style={{ color: inks[e.moodInk].color, fontSize: 23 }}>{e.title || 'Untitled entry'}</Hand>
+                      {e.body.trim().length > 0 && (
+                        <Text style={{ fontFamily: 'MonaSans', color: '#707070', fontSize: 15, lineHeight: 22 }} numberOfLines={3}>
+                          {e.body.trim()}
+                        </Text>
+                      )}
+                    </Pressable>
+                    {e.voiceMemos.length > 0 && (
+                      <View style={{ gap: 10, marginTop: 2 }}>
+                        {e.voiceMemos.map((v) => (
+                          <MemoCard key={v.id} memo={v} ink={e.moodInk} readOnly />
+                        ))}
+                      </View>
+                    )}
+                    {e.attachments.length > 0 && (
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => router.push({ pathname: '/compose', params: { date: e.dateISO, entryId: e.id } })}
+                        style={{ gap: 12, marginTop: 2 }}
+                      >
+                        {e.attachments.map((a) => (
+                          <View key={a.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                            <View
+                              style={{
+                                width: '48%',
+                                backgroundColor: '#FAF9F6',
+                                padding: 6,
+                                paddingBottom: 12,
+                                borderWidth: 1,
+                                borderColor: 'rgba(40,40,40,0.12)',
+                                borderRadius: 3,
+                                transform: [{ rotate: '-1.5deg' }],
+                                shadowColor: '#282828',
+                                shadowOpacity: 0.08,
+                                shadowRadius: 6,
+                                shadowOffset: { width: 0, height: 2 },
+                                elevation: 2,
+                              }}
+                            >
+                              <View style={{ width: '100%', aspectRatio: 1.2, borderRadius: 1, overflow: 'hidden', backgroundColor: '#EAE8E3' }}>
+                                <Image source={{ uri: a.uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+                              </View>
+                              <View style={{ position: 'absolute', top: -5, alignSelf: 'center', width: 38, height: 11, backgroundColor: 'rgba(214,214,214,0.72)' }} />
+                            </View>
+                            {a.note.trim().length > 0 && (
+                              <Hand style={{ flex: 1, fontSize: 15, color: '#707070' }}>{a.note.trim()}</Hand>
+                            )}
+                          </View>
+                        ))}
+                      </Pressable>
+                    )}
+                    {e.tags.length > 0 && (
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => router.push({ pathname: '/compose', params: { date: e.dateISO, entryId: e.id } })}
+                        style={{ alignSelf: 'flex-start' }}
+                      >
+                        <Hand style={{ color: inks.emerald.color, fontSize: 14 }}>{e.tags.map((t) => '#' + t).join('  ')}</Hand>
+                      </Pressable>
+                    )}
+                  </View>
                 ))
               ) : (
                 <Hand style={{ textAlign: 'center', color: '#707070' }}>A quiet page. Write when you’re ready.</Hand>

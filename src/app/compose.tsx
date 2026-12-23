@@ -257,6 +257,14 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
     setPanel(p);
   }
 
+  const scrollToMedia = useCallback(() => {
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        scrollRef.current?.scrollToEnd({ animated: true });
+      }, 120);
+    });
+  }, []);
+
   async function photo() {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.85 });
@@ -265,6 +273,7 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
       if (!asset) return;
       const uri = await keepPhoto(asset.uri);
       setEntry((e) => ({ ...e, attachments: [...e.attachments, { id: id(), uri, note: '', tags: [] }] }));
+      scrollToMedia();
     } catch {
       Alert.alert('Photo could not be added', 'Please try again.');
     }
@@ -446,7 +455,7 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
                 memo={v}
                 ink={entry.moodInk}
                 onChange={(next) => setEntry((e) => ({ ...e, voiceMemos: e.voiceMemos.map((m) => (m.id === v.id ? next : m)) }))}
-                onRemove={() => patch({ voiceMemos: entry.voiceMemos.filter((m) => m.id !== v.id) })}
+                onRemove={() => setEntry((e) => ({ ...e, voiceMemos: e.voiceMemos.filter((m) => m.id !== v.id) }))}
               />
             ))}
             {entry.attachments.map((a) => (
@@ -468,13 +477,15 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
                     elevation: 3,
                   }}
                 >
-                  <Image source={{ uri: a.uri }} style={{ width: '100%', aspectRatio: 1.2, borderRadius: 1 }} resizeMode="cover" />
+                  <View style={{ width: '100%', aspectRatio: 1.2, borderRadius: 1, overflow: 'hidden', backgroundColor: '#EAE8E3' }}>
+                    <Image source={{ uri: a.uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+                  </View>
                   <View style={{ position: 'absolute', top: -6, alignSelf: 'center', width: 46, height: 13, backgroundColor: 'rgba(214,214,214,0.72)' }} />
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="Remove photo"
                     hitSlop={12}
-                    onPress={() => patch({ attachments: entry.attachments.filter((x) => x.id !== a.id) })}
+                    onPress={() => setEntry((e) => ({ ...e, attachments: e.attachments.filter((x) => x.id !== a.id) }))}
                     style={{
                       position: 'absolute',
                       top: 4,
@@ -496,7 +507,7 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
                     value={a.note}
                     placeholder="Margin note"
                     placeholderTextColor="#9D9D9D"
-                    onChangeText={(note) => patch({ attachments: entry.attachments.map((x) => (x.id === a.id ? { ...x, note } : x)) })}
+                    onChangeText={(note) => setEntry((e) => ({ ...e, attachments: e.attachments.map((x) => (x.id === a.id ? { ...x, note } : x)) }))}
                     style={[{ fontFamily: 'Schoolbell', fontSize: 16, color: '#707070' }, webNoOutline]}
                   />
                 </View>
@@ -556,6 +567,7 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
             onAdd={(v) => {
               setEntry((e) => ({ ...e, voiceMemos: [...e.voiceMemos, v] }));
               setPanel(null);
+              scrollToMedia();
             }}
           />
         ) : panel === 'menu' ? (
