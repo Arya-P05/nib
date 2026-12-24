@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   AppState,
@@ -21,15 +21,21 @@ import { Action, Hand, Icon, IconButton, type IconName } from '../components/ink
 import { MoodSelector } from '../components/mood';
 import { keepPhoto, MemoCard, Recorder } from '../components/media';
 import { PaperSheet, useKeyboardHeight } from '../components/sheet';
-import { charcoal, displayDate, id, inks, newEntry, paper, today, type Entry } from '../lib/journal';
+import { UnderlineProse } from '../components/underline';
+import {
+  charcoal,
+  displayDate,
+  id,
+  inks,
+  newEntry,
+  resolveHighlightRange,
+  today,
+  updateHighlightOnBodyEdit,
+  writingPaper,
+  type Entry,
+  type SentenceSpan,
+} from '../lib/journal';
 import { useJournal } from '../lib/store';
-
-const prompts = [
-  'What small moment would you like to remember?',
-  'What surprised you today?',
-  'What are you carrying into tomorrow?',
-  'Where did you feel most at ease?',
-];
 
 const webNoOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as Record<string, unknown>) : undefined;
 
@@ -53,6 +59,7 @@ function entrySnapshot(e: Entry) {
     tags: e.tags,
     locationLabel: e.locationLabel ?? '',
     highlightQuote: e.highlightQuote ?? '',
+    highlightRange: e.highlightRange ?? null,
     voiceMemos: e.voiceMemos,
     attachments: e.attachments,
   });
@@ -67,7 +74,7 @@ export default function ComposeRoute() {
   return <Composer key={params.entryId ?? params.date ?? 'today'} initial={initial} initiallyPersisted={Boolean(existing)} />;
 }
 
-type Panel = 'record' | 'tags' | 'quote' | 'location' | 'menu' | 'confirmDelete' | null;
+type Panel = 'record' | 'tags' | 'location' | 'menu' | 'confirmDelete' | null;
 
 function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPersisted: boolean }) {
   const { save, remove } = useJournal();
@@ -79,8 +86,10 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
   const [field, setField] = useState('');
   const [saving, setSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
-  const [promptIndex, setPromptIndex] = useState(0);
   const [bodyHeight, setBodyHeight] = useState(140);
+  const [underlineMode, setUnderlineMode] = useState(false);
+  const [popoverVisible, setPopoverVisible] = useState(false);
+  const [editingBody, setEditingBody] = useState(!initial.highlightQuote);
 
   const persistedRef = useRef(initiallyPersisted);
   const lastSavedSnapRef = useRef(entrySnapshot(initial));
@@ -104,6 +113,9 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
 
   const ink = inks[entry.moodInk];
   const patch = (value: Partial<Entry>) => setEntry((e) => ({ ...e, ...value }));
+
+  const resolvedHighlight = useMemo(() => resolveHighlightRange(entry), [entry]);
+  const showUnderlineCanvas = !editingBody && entry.body.trim().length > 0 && (underlineMode || Boolean(resolvedHighlight));
 
   const persistIfNeeded = useCallback(
     async (target: Entry) => {
@@ -212,13 +224,10 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
     }
   }, []);
 
-  const handleBodyContentSizeChange = useCallback(
-    (e: TextInputContentSizeChangeEvent) => {
-      const nextH = Math.max(140, Math.ceil(e.nativeEvent.contentSize.height) + 12);
-      setBodyHeight((prev) => (Math.abs(prev - nextH) > 2 ? nextH : prev));
-    },
-    []
-  );
+  const handleBodyContentSizeChange = useCallback((e: TextInputContentSizeChangeEvent) => {
+    const nextH = Math.max(140, Math.ceil(e.nativeEvent.contentSize.height) + 12);
+    setBodyHeight((prev) => (Math.abs(prev - nextH) > 2 ? nextH : prev));
+  }, []);
 
   const handleBodySelectionChange = useCallback(
     (e: TextInputSelectionChangeEvent) => {
@@ -234,7 +243,7 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
 
   // Web auto-grow sync when body text changes programmatically or via typing
   useEffect(() => {
-    if (Platform.OS !== 'web') return;
+    if (Platform.OS !== 'web' || showUnderlineCanvas) return;
     const node = bodyInputRef.current as unknown as HTMLTextAreaElement | null;
     if (node && typeof node.scrollHeight === 'number') {
       node.style.height = 'auto';
@@ -242,18 +251,50 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
       node.style.height = `${nextH}px`;
       setBodyHeight(nextH);
     }
-  }, [entry.body]);
+  }, [entry.body, showUnderlineCanvas]);
+
+  const handleBodyChange = (nextBody: string) => {
+    setEntry((prev) => {
+      const currentRange = resolveHighlightRange(prev);
+      if (!currentRange) return { ...prev, body: nextBody };
+      const tracked = updateHighlightOnBodyEdit(prev.body, nextBody, {
+        start: currentRange.start,
+        end: currentRange.end,
+      });
+      return {
+        ...prev,
+        body: nextBody,
+        highlightQuote: tracked.highlightQuote,
+        highlightRange: tracked.highlightRange,
+      };
+    });
+  };
+
+  const handleSelectSentence = (span: SentenceSpan) => {
+    patch({
+      highlightQuote: span.text,
+      highlightRange: { start: span.start, end: span.end },
+    });
+    setPopoverVisible(true);
+    setUnderlineMode(false);
+    setEditingBody(false);
+  };
+
+  const handleClearHighlight = () => {
+    patch({ highlightQuote: undefined, highlightRange: undefined });
+    setPopoverVisible(false);
+    setUnderlineMode(false);
+  };
+
+  const handleRequestEdit = () => {
+    setPopoverVisible(false);
+    setUnderlineMode(false);
+    setEditingBody(true);
+    requestAnimationFrame(() => bodyInputRef.current?.focus());
+  };
 
   function openPanel(p: Panel) {
-    setField(
-      p === 'tags'
-        ? entry.tags.join(', ')
-        : p === 'quote'
-          ? entry.highlightQuote ?? ''
-          : p === 'location'
-            ? entry.locationLabel ?? ''
-            : ''
-    );
+    setField(p === 'tags' ? entry.tags.join(', ') : p === 'location' ? entry.locationLabel ?? '' : '');
     setPanel(p);
   }
 
@@ -292,7 +333,6 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
         ],
       });
     }
-    if (panel === 'quote') patch({ highlightQuote: field.trim() });
     if (panel === 'location') patch({ locationLabel: field.trim() });
     setPanel(null);
   }
@@ -327,24 +367,30 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
     if (name === 'photo') void photo();
     else if (name === 'mic') openPanel('record');
     else if (name === 'hash') openPanel('tags');
-    else if (name === 'spark') {
-      const p = prompts[promptIndex % prompts.length];
-      setPromptIndex((i) => i + 1);
-      patch({ body: entry.body + (entry.body ? '\n\n' : '') + p + '\n' });
+    else if (name === 'underlinePen') {
+      if (!entry.body.trim()) return;
+      bodyInputRef.current?.blur();
+      setEditingBody(false);
+      setUnderlineMode((prev) => {
+        const next = !prev;
+        if (!next) setPopoverVisible(false);
+        return next;
+      });
     }
   };
   const tools: { name: IconName; label: string }[] = [
     { name: 'photo', label: 'Add photo' },
     { name: 'mic', label: 'Record voice memo' },
     { name: 'hash', label: 'Edit tags' },
-    { name: 'spark', label: 'Insert reflection prompt' },
+    { name: 'underlinePen', label: 'Underline keepsake line' },
   ];
 
+  const underlineActive = underlineMode || Boolean(resolvedHighlight);
   const keyboardOpen = keyboardHeight > 0;
   const webKeyboardLift = Platform.OS === 'web' ? keyboardHeight : 0;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: paper }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: writingPaper }} edges={['top']}>
       <KeyboardAvoidingView
         style={{ flex: 1, paddingBottom: webKeyboardLift }}
         behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}
@@ -381,148 +427,164 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
           }}
           contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: keyboardOpen ? 96 : 48 }}
         >
-          <MoodSelector value={entry.moodInk} onChange={(moodInk) => patch({ moodInk })} />
-          <TextInput
-            multiline
-            submitBehavior="blurAndSubmit"
-            returnKeyType="next"
-            onSubmitEditing={() => bodyInputRef.current?.focus()}
-            value={entry.title}
-            onChangeText={(title) => patch({ title: title.replace(/\n/g, ' ') })}
-            placeholder="A title for today"
-            placeholderTextColor="#9D9D9D"
-            style={[
-              {
-                fontFamily: 'Schoolbell',
-                fontSize: 28,
-                lineHeight: 34,
-                color: charcoal,
-                padding: 0,
-                marginTop: 6,
-              },
-              webNoOutline,
-            ]}
-          />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Edit location"
-            onPress={() => openPanel('location')}
-            style={{ alignSelf: 'flex-start', paddingVertical: 8, marginBottom: 12 }}
-          >
-            <Hand style={{ fontSize: 14, color: '#9D9D9D' }}>
-              {new Date(entry.createdAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase()}
-              {entry.locationLabel ? '  ·  ' + entry.locationLabel : '  ·  add location'}
-            </Hand>
-          </Pressable>
-
-          <View
-            onLayout={(e) => {
-              bodyTopYRef.current = e.nativeEvent.layout.y;
-              bodyWidthRef.current = e.nativeEvent.layout.width;
-            }}
-          >
+          <View>
+            <MoodSelector value={entry.moodInk} onChange={(moodInk) => patch({ moodInk })} />
             <TextInput
-              ref={bodyInputRef}
               multiline
-              scrollEnabled={false}
-              value={entry.body}
-              onChangeText={(body) => patch({ body })}
-              onContentSizeChange={handleBodyContentSizeChange}
-              onSelectionChange={handleBodySelectionChange}
-              placeholder="Begin anywhere…"
+              submitBehavior="blurAndSubmit"
+              returnKeyType="next"
+              onSubmitEditing={() => {
+                setEditingBody(true);
+                requestAnimationFrame(() => bodyInputRef.current?.focus());
+              }}
+              value={entry.title}
+              onChangeText={(title) => patch({ title: title.replace(/\n/g, ' ') })}
+              placeholder="A title for today"
               placeholderTextColor="#9D9D9D"
-              textAlignVertical="top"
               style={[
                 {
-                  fontFamily: 'MonaSans',
-                  fontSize: 14.5,
-                  lineHeight: 24,
+                  fontFamily: 'Schoolbell',
+                  fontSize: 28,
+                  lineHeight: 34,
                   color: charcoal,
-                  minHeight: Math.max(140, bodyHeight),
                   padding: 0,
+                  marginTop: 6,
                 },
                 webNoOutline,
               ]}
             />
-          </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Edit location"
+              onPress={() => openPanel('location')}
+              style={{ alignSelf: 'flex-start', paddingVertical: 8, marginBottom: 12 }}
+            >
+              <Hand style={{ fontSize: 14, color: '#9D9D9D' }}>
+                {new Date(entry.createdAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase()}
+                {entry.locationLabel ? '  ·  ' + entry.locationLabel : '  ·  add location'}
+              </Hand>
+            </Pressable>
 
-          <View style={{ gap: 16, marginTop: 14 }}>
-            {entry.voiceMemos.map((v) => (
-              <MemoCard
-                key={v.id}
-                memo={v}
-                ink={entry.moodInk}
-                onChange={(next) => setEntry((e) => ({ ...e, voiceMemos: e.voiceMemos.map((m) => (m.id === v.id ? next : m)) }))}
-                onRemove={() => setEntry((e) => ({ ...e, voiceMemos: e.voiceMemos.filter((m) => m.id !== v.id) }))}
-              />
-            ))}
-            {entry.attachments.map((a) => (
-              <View key={a.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-                <View
-                  style={{
-                    width: '54%',
-                    backgroundColor: '#FAF9F6',
-                    padding: 8,
-                    paddingBottom: 14,
-                    borderWidth: 1,
-                    borderColor: 'rgba(40,40,40,0.12)',
-                    borderRadius: 3,
-                    transform: [{ rotate: '-1.5deg' }],
-                    shadowColor: '#282828',
-                    shadowOpacity: 0.1,
-                    shadowRadius: 8,
-                    shadowOffset: { width: 0, height: 3 },
-                    elevation: 3,
+            <View
+              onLayout={(e) => {
+                bodyTopYRef.current = e.nativeEvent.layout.y;
+                bodyWidthRef.current = e.nativeEvent.layout.width;
+              }}
+            >
+              {showUnderlineCanvas ? (
+                <UnderlineProse
+                  body={entry.body}
+                  ink={entry.moodInk}
+                  highlightRange={resolvedHighlight ? { start: resolvedHighlight.start, end: resolvedHighlight.end } : null}
+                  underlineMode={underlineMode}
+                  popoverVisible={popoverVisible}
+                  onSelectSentence={handleSelectSentence}
+                  onClearHighlight={handleClearHighlight}
+                  onTogglePopover={() => setPopoverVisible((v) => !v)}
+                  onDismissPopover={() => setPopoverVisible(false)}
+                  onRequestEdit={handleRequestEdit}
+                />
+              ) : (
+                <TextInput
+                  ref={bodyInputRef}
+                  multiline
+                  scrollEnabled={false}
+                  value={entry.body}
+                  onChangeText={handleBodyChange}
+                  onBlur={() => {
+                    if (resolvedHighlight) setEditingBody(false);
                   }}
-                >
-                  <View style={{ width: '100%', aspectRatio: 1.2, borderRadius: 1, overflow: 'hidden', backgroundColor: '#EAE8E3' }}>
-                    <Image source={{ uri: a.uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
-                  </View>
-                  <View style={{ position: 'absolute', top: -6, alignSelf: 'center', width: 46, height: 13, backgroundColor: 'rgba(214,214,214,0.72)' }} />
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Remove photo"
-                    hitSlop={12}
-                    onPress={() => setEntry((e) => ({ ...e, attachments: e.attachments.filter((x) => x.id !== a.id) }))}
+                  onContentSizeChange={handleBodyContentSizeChange}
+                  onSelectionChange={handleBodySelectionChange}
+                  placeholder="Begin anywhere…"
+                  placeholderTextColor="#9D9D9D"
+                  textAlignVertical="top"
+                  style={[
+                    {
+                      fontFamily: 'MonaSans',
+                      fontSize: 14.5,
+                      lineHeight: 24,
+                      color: charcoal,
+                      minHeight: Math.max(140, bodyHeight),
+                      padding: 0,
+                    },
+                    webNoOutline,
+                  ]}
+                />
+              )}
+            </View>
+
+            <View style={{ gap: 16, marginTop: 18 }}>
+              {entry.voiceMemos.map((v) => (
+                <MemoCard
+                  key={v.id}
+                  memo={v}
+                  ink={entry.moodInk}
+                  onChange={(next) => setEntry((e) => ({ ...e, voiceMemos: e.voiceMemos.map((m) => (m.id === v.id ? next : m)) }))}
+                  onRemove={() => setEntry((e) => ({ ...e, voiceMemos: e.voiceMemos.filter((m) => m.id !== v.id) }))}
+                />
+              ))}
+              {entry.attachments.map((a) => (
+                <View key={a.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                  <View
                     style={{
-                      position: 'absolute',
-                      top: 4,
-                      right: 4,
-                      width: 24,
-                      height: 24,
-                      borderRadius: 12,
-                      backgroundColor: 'rgba(250,249,246,0.88)',
-                      alignItems: 'center',
-                      justifyContent: 'center',
+                      width: '54%',
+                      backgroundColor: '#FAF9F6',
+                      padding: 8,
+                      paddingBottom: 14,
+                      borderWidth: 1,
+                      borderColor: 'rgba(40,40,40,0.12)',
+                      borderRadius: 3,
+                      transform: [{ rotate: '-1.5deg' }],
+                      shadowColor: '#282828',
+                      shadowOpacity: 0.1,
+                      shadowRadius: 8,
+                      shadowOffset: { width: 0, height: 3 },
+                      elevation: 3,
                     }}
                   >
-                    <Icon name="close" size={12} color="#707070" />
-                  </Pressable>
+                    <View style={{ width: '100%', aspectRatio: 1.2, borderRadius: 1, overflow: 'hidden', backgroundColor: '#EAE8E3' }}>
+                      <Image source={{ uri: a.uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+                    </View>
+                    <View style={{ position: 'absolute', top: -6, alignSelf: 'center', width: 46, height: 13, backgroundColor: 'rgba(214,214,214,0.72)' }} />
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Remove photo"
+                      hitSlop={12}
+                      onPress={() => setEntry((e) => ({ ...e, attachments: e.attachments.filter((x) => x.id !== a.id) }))}
+                      style={{
+                        position: 'absolute',
+                        top: 4,
+                        right: 4,
+                        width: 24,
+                        height: 24,
+                        borderRadius: 12,
+                        backgroundColor: 'rgba(250,249,246,0.88)',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Icon name="close" size={12} color="#707070" />
+                    </Pressable>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <TextInput
+                      multiline
+                      value={a.note}
+                      placeholder="Margin note"
+                      placeholderTextColor="#9D9D9D"
+                      onChangeText={(note) => setEntry((e) => ({ ...e, attachments: e.attachments.map((x) => (x.id === a.id ? { ...x, note } : x)) }))}
+                      style={[{ fontFamily: 'Schoolbell', fontSize: 16, color: '#707070' }, webNoOutline]}
+                    />
+                  </View>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <TextInput
-                    multiline
-                    value={a.note}
-                    placeholder="Margin note"
-                    placeholderTextColor="#9D9D9D"
-                    onChangeText={(note) => setEntry((e) => ({ ...e, attachments: e.attachments.map((x) => (x.id === a.id ? { ...x, note } : x)) }))}
-                    style={[{ fontFamily: 'Schoolbell', fontSize: 16, color: '#707070' }, webNoOutline]}
-                  />
-                </View>
-              </View>
-            ))}
-            {!!entry.tags.length && (
-              <Pressable accessibilityRole="button" onPress={() => openPanel('tags')} style={{ alignSelf: 'flex-start', paddingVertical: 4 }}>
-                <Hand style={{ color: inks.emerald.color, fontSize: 16 }}>{entry.tags.map((t) => '#' + t).join('  ')}</Hand>
-              </Pressable>
-            )}
-            {entry.body.trim().length > 0 && (
-              <Pressable accessibilityRole="button" onPress={() => openPanel('quote')} style={{ alignSelf: 'flex-start', paddingVertical: 4 }}>
-                <Hand style={{ fontSize: 15, color: '#707070' }}>
-                  {entry.highlightQuote ? `“${entry.highlightQuote}”` : 'Choose a line for your recap'}
-                </Hand>
-              </Pressable>
-            )}
+              ))}
+              {!!entry.tags.length && (
+                <Pressable accessibilityRole="button" onPress={() => openPanel('tags')} style={{ alignSelf: 'flex-start', paddingVertical: 4 }}>
+                  <Hand style={{ color: inks.emerald.color, fontSize: 16 }}>{entry.tags.map((t) => '#' + t).join('  ')}</Hand>
+                </Pressable>
+              )}
+            </View>
           </View>
         </ScrollView>
 
@@ -530,31 +592,36 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
           style={{
             borderTopWidth: 1,
             borderColor: 'rgba(40,40,40,0.08)',
-            backgroundColor: paper,
+            backgroundColor: writingPaper,
             flexDirection: 'row',
             justifyContent: 'space-around',
             paddingTop: 4,
             paddingBottom: keyboardOpen ? 4 : Math.max(insets.bottom, 6),
           }}
         >
-          {tools.map((t) => (
-            <View key={t.name} style={{ alignItems: 'center', justifyContent: 'center' }}>
-              <IconButton name={t.name} label={t.label} onPress={() => runTool(t.name)} color={charcoal} />
-              {t.name === 'mic' && entry.voiceMemos.length > 0 && (
-                <View
-                  pointerEvents="none"
-                  style={{
-                    position: 'absolute',
-                    bottom: 4,
-                    width: 4.5,
-                    height: 4.5,
-                    borderRadius: 3,
-                    backgroundColor: ink.color,
-                  }}
-                />
-              )}
-            </View>
-          ))}
+          {tools.map((t) => {
+            const isMicActive = t.name === 'mic' && entry.voiceMemos.length > 0;
+            const isUnderlineActive = t.name === 'underlinePen' && underlineActive;
+            const iconColor = isUnderlineActive ? ink.color : charcoal;
+            return (
+              <View key={t.name} style={{ alignItems: 'center', justifyContent: 'center' }}>
+                <IconButton name={t.name} label={t.label} onPress={() => runTool(t.name)} color={iconColor} />
+                {(isMicActive || isUnderlineActive) && (
+                  <View
+                    pointerEvents="none"
+                    style={{
+                      position: 'absolute',
+                      bottom: 4,
+                      width: 4.5,
+                      height: 4.5,
+                      borderRadius: 3,
+                      backgroundColor: ink.color,
+                    }}
+                  />
+                )}
+              </View>
+            );
+          })}
         </View>
       </KeyboardAvoidingView>
 
@@ -617,13 +684,12 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
           </View>
         ) : (
           <>
-            <Hand style={{ fontSize: 24 }}>{panel === 'tags' ? 'Tags' : panel === 'quote' ? 'Highlighted line' : 'Location'}</Hand>
+            <Hand style={{ fontSize: 24 }}>{panel === 'tags' ? 'Tags' : 'Location'}</Hand>
             <TextInput
               autoFocus
-              multiline={panel === 'quote'}
               value={field}
               onChangeText={setField}
-              placeholder={panel === 'tags' ? 'design, evening, walk' : panel === 'quote' ? 'A line from your entry…' : 'City or place'}
+              placeholder={panel === 'tags' ? 'design, evening, walk' : 'City or place'}
               placeholderTextColor="#9D9D9D"
               style={[
                 {
@@ -669,4 +735,3 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
     </SafeAreaView>
   );
 }
-
