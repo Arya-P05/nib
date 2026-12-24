@@ -326,7 +326,6 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
   const runTool = (name: IconName) => {
     if (name === 'photo') void photo();
     else if (name === 'mic') openPanel('record');
-    else if (name === 'inkdrop') scrollRef.current?.scrollTo({ y: 0, animated: true });
     else if (name === 'hash') openPanel('tags');
     else if (name === 'spark') {
       const p = prompts[promptIndex % prompts.length];
@@ -337,7 +336,6 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
   const tools: { name: IconName; label: string }[] = [
     { name: 'photo', label: 'Add photo' },
     { name: 'mic', label: 'Record voice memo' },
-    { name: 'inkdrop', label: 'Choose mood ink' },
     { name: 'hash', label: 'Edit tags' },
     { name: 'spark', label: 'Insert reflection prompt' },
   ];
