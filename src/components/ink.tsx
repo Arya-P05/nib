@@ -201,14 +201,38 @@ export function Numeral({
   );
 }
 
-export function Dot({ color, size = 10, ring = false }: { color: string; size?: number; ring?: boolean }) {
+export function Dot({
+  color,
+  size = 10,
+  ring = false,
+  selectedColor,
+  selectedHalo,
+}: {
+  color: string;
+  size?: number;
+  ring?: boolean;
+  selectedColor?: string;
+  selectedHalo?: string;
+}) {
   return (
     <View style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
-      {ring && (
+      {selectedColor ? (
+        <Svg width={28} height={28} viewBox="0 0 28 28" style={{ position: 'absolute' }}>
+          {selectedHalo && <Circle cx={14} cy={14} r={12} fill={selectedHalo} />}
+          <Path
+            d="M 14 2.1 Q 25.1 1.8 25.8 13.7 Q 26.2 25.2 14.4 25.8 Q 2.6 26.1 2.2 14.1 Q 1.9 2.7 14 2.1 Z"
+            stroke={selectedColor}
+            strokeWidth={1.85}
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </Svg>
+      ) : ring ? (
         <Svg width={22} height={22} viewBox="0 0 22 22" style={{ position: 'absolute' }}>
           <Path d="M 11 1.8 Q 19.8 1.5 20.3 10.8 Q 20.8 19.8 11.4 20.3 Q 2.1 20.6 1.8 11.1 Q 1.6 2.2 11 1.8 Z" stroke={charcoal} strokeWidth={1.45} fill="none" />
         </Svg>
-      )}
+      ) : null}
       <Svg width={size} height={size} viewBox="0 0 12 12">
         <Path d="M 6 0.6 Q 11.5 0.6 11.6 5.8 Q 11.6 11.2 6.2 11.5 Q 0.4 11.6 0.5 6 Q 0.5 1.1 6 0.6 Z" fill={color} />
       </Svg>

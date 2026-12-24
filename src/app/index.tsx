@@ -5,8 +5,9 @@ import { router } from 'expo-router';
 import { FadeIn } from '../components/motion';
 import { Action, Dot, Hand, Icon, IconButton, Numeral } from '../components/ink';
 import { MemoCard } from '../components/media';
+import { CalendarPeekCard } from '../components/peek';
 import { PaperSheet } from '../components/sheet';
-import { charcoal, dateKey, inks, monthDays, paper, parseDate, today, words } from '../lib/journal';
+import { adjacentWrittenDate, charcoal, dateKey, inks, inkWash, monthDays, paper, parseDate, today, words } from '../lib/journal';
 import { useJournal } from '../lib/store';
 import { exportJournal } from '../lib/export';
 
@@ -17,6 +18,8 @@ export default function Home() {
   const [selected, setSelected] = useState(today);
   const [period, setPeriod] = useState<Period>('m');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [peekDate, setPeekDate] = useState<string | null>(null);
+  const [peekDir, setPeekDir] = useState<-1 | 0 | 1>(0);
   const { width } = useWindowDimensions();
 
   const date = parseDate(selected);
@@ -52,7 +55,34 @@ export default function Home() {
 
   const open = (day: string) => {
     const found = entries.find((e) => e.dateISO === day);
+    setPeekDate(null);
     router.push({ pathname: '/compose', params: { date: day, ...(found ? { entryId: found.id } : {}) } });
+  };
+
+  const monthPrefix = selected.slice(0, 7);
+  const peekEntry = period === 'm' && peekDate && peekDate.startsWith(monthPrefix) ? entries.find((e) => e.dateISO === peekDate) ?? null : null;
+
+  const handleDotPress = (day: string, hasEntry: boolean) => {
+    if (hasEntry) {
+      if (peekDate && peekDate !== day) {
+        setPeekDir(day > peekDate ? 1 : -1);
+      } else {
+        setPeekDir(0);
+      }
+      setPeekDate(day);
+    } else {
+      setPeekDate(null);
+      open(day);
+    }
+  };
+
+  const stepPeek = (dir: -1 | 1) => {
+    if (!peekDate) return;
+    const next = adjacentWrittenDate(entries, monthPrefix, peekDate, dir);
+    if (next) {
+      setPeekDir(dir);
+      setPeekDate(next);
+    }
   };
 
   const runExport = async (format: 'json' | 'md') => {
@@ -80,10 +110,10 @@ export default function Home() {
 
         <ScrollView
           style={{ flex: 1 }}
-          contentContainerStyle={{ paddingTop: period === 'y' ? 12 : Math.min(34, width * 0.085), paddingBottom: 20 }}
+          contentContainerStyle={{ paddingTop: period === 'y' ? 12 : Math.min(34, width * 0.085), paddingBottom: peekEntry ? 210 : 20 }}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={{ alignItems: 'center' }}>
+          <Pressable onPress={() => peekEntry && setPeekDate(null)} style={{ alignItems: 'center' }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
               <Numeral value={dayCount} height={78} />
               <Hand style={{ fontSize: 26, color: '#9D9D9D', marginBottom: 1 }}>{dayCount === 1 ? 'day' : 'days'}</Hand>
@@ -100,7 +130,7 @@ export default function Home() {
                 <Hand>{wordCount.toLocaleString('en-US')} words</Hand>
               </View>
             </View>
-          </View>
+          </Pressable>
 
           {period === 'm' && (
             <FadeIn key={prefix}>
@@ -119,16 +149,23 @@ export default function Home() {
                   {days.map((day) => {
                     const entry = entries.find((e) => e.dateISO === day);
                     const color = entry ? inks[entry.moodInk].color : day > current ? '#DCDCDC' : '#CFCFCF';
+                    const isPeeking = Boolean(peekEntry && peekEntry.dateISO === day);
                     return (
                       <Pressable
                         key={day}
                         accessibilityRole="button"
                         accessibilityLabel={day + (entry ? ', journal entry' : '')}
                         disabled={day > current}
-                        onPress={() => open(day)}
+                        onPress={() => handleDotPress(day, Boolean(entry))}
                         style={{ width: cell, height: cell * 1.13, alignItems: 'center', justifyContent: 'center' }}
                       >
-                        <Dot color={color} size={entry ? 11 : 9} ring={day === current} />
+                        <Dot
+                          color={color}
+                          size={entry ? 11 : 9}
+                          ring={day === current && !isPeeking}
+                          selectedColor={isPeeking && entry ? inks[entry.moodInk].color : undefined}
+                          selectedHalo={isPeeking && entry ? inkWash(entry.moodInk, 0.12) : undefined}
+                        />
                       </Pressable>
                     );
                   })}
@@ -263,39 +300,54 @@ export default function Home() {
           )}
         </ScrollView>
 
-        <View
-          style={{
-            alignItems: 'center',
-            paddingTop: 10,
-            paddingBottom: 10,
-            gap: 8,
-            borderTopWidth: 1,
-            borderTopColor: 'rgba(40,40,40,0.08)',
-          }}
-        >
-          <View style={{ flexDirection: 'row', gap: 12 }}>
-            {(['d', 'm', 'y'] as const).map((p) => (
-              <Pressable
-                key={p}
-                accessibilityRole="button"
-                accessibilityLabel={{ d: 'Day', m: 'Month', y: 'Year' }[p]}
-                accessibilityState={{ selected: period === p }}
-                onPress={() => setPeriod(p)}
-                style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}
-              >
-                <Hand style={{ fontSize: period === p ? 23 : 21, color: period === p ? charcoal : '#9D9D9D' }}>{p}</Hand>
-              </Pressable>
-            ))}
+        {!peekEntry && (
+          <View
+            style={{
+              alignItems: 'center',
+              paddingTop: 10,
+              paddingBottom: 10,
+              gap: 8,
+              borderTopWidth: 1,
+              borderTopColor: 'rgba(40,40,40,0.08)',
+            }}
+          >
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              {(['d', 'm', 'y'] as const).map((p) => (
+                <Pressable
+                  key={p}
+                  accessibilityRole="button"
+                  accessibilityLabel={{ d: 'Day', m: 'Month', y: 'Year' }[p]}
+                  accessibilityState={{ selected: period === p }}
+                  onPress={() => {
+                    setPeekDate(null);
+                    setPeriod(p);
+                  }}
+                  style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <Hand style={{ fontSize: period === p ? 23 : 21, color: period === p ? charcoal : '#9D9D9D' }}>{p}</Hand>
+                </Pressable>
+              ))}
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <IconButton name="back" label="Previous period" onPress={() => step(-1)} size={19} />
+              <Icon name="calendar" color={inks.vermilion.color} size={17} />
+              <Hand>{label}</Hand>
+              <IconButton name="next" label="Next period" onPress={() => canNext && step(1)} color={canNext ? charcoal : '#D6D6D6'} size={19} />
+            </View>
+            <Action label={hasTodayEntry ? 'Continue writing' : 'Write today'} onPress={() => open(current)} disabled={!ready} />
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <IconButton name="back" label="Previous period" onPress={() => step(-1)} size={19} />
-            <Icon name="calendar" color={inks.vermilion.color} size={17} />
-            <Hand>{label}</Hand>
-            <IconButton name="next" label="Next period" onPress={() => canNext && step(1)} color={canNext ? charcoal : '#D6D6D6'} size={19} />
-          </View>
-          <Action label={hasTodayEntry ? 'Continue writing' : 'Write today'} onPress={() => open(current)} disabled={!ready} />
-        </View>
+        )}
       </View>
+
+      {peekEntry && (
+        <CalendarPeekCard
+          entry={peekEntry}
+          direction={peekDir}
+          onOpen={() => open(peekEntry.dateISO)}
+          onDismiss={() => setPeekDate(null)}
+          onStep={stepPeek}
+        />
+      )}
 
       <PaperSheet visible={menuOpen} onClose={() => setMenuOpen(false)}>
         <Hand style={{ fontSize: 23, marginBottom: 2 }}>Journal</Hand>

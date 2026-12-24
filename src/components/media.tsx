@@ -64,6 +64,28 @@ async function persistWebAudio(uri: string): Promise<string> {
   }
 }
 
+export function MiniWave({ color, width = 34, height = 14 }: { color: string; width?: number; height?: number }) {
+  const bars = [0.35, 0.72, 0.48, 0.96, 0.62, 0.85, 0.42, 0.68, 0.3];
+  return (
+    <Svg width={width} height={height} viewBox="0 0 34 14">
+      {bars.map((v, i) => {
+        const x = 2.5 + i * 3.6;
+        const h = 2.5 + v * 9.5;
+        return (
+          <Path
+            key={i}
+            d={`M ${x} ${(7 - h / 2).toFixed(1)} Q ${(x + 0.5).toFixed(1)} 7 ${x} ${(7 + h / 2).toFixed(1)}`}
+            stroke={color}
+            strokeWidth={1.65}
+            strokeLinecap="round"
+            fill="none"
+          />
+        );
+      })}
+    </Svg>
+  );
+}
+
 export function Wave({ values, color }: { values: number[]; color: string }) {
   return (
     <Svg width="100%" height={28} viewBox="0 0 220 28" preserveAspectRatio="none">

@@ -166,6 +166,18 @@ export function updateHighlightOnBodyEdit(
   const nextRange = { start: start + leadTrim, end: start + leadTrim + trimmed.length };
   return { highlightQuote: trimmed, highlightRange: nextRange };
 }
+export function adjacentWrittenDate(
+  entries: Pick<Entry, 'dateISO'>[],
+  monthPrefix: string,
+  currentDateISO: string,
+  direction: -1 | 1
+): string | null {
+  const dates = [...new Set(entries.filter((e) => e.dateISO.startsWith(monthPrefix)).map((e) => e.dateISO))].sort();
+  const idx = dates.indexOf(currentDateISO);
+  if (idx < 0) return null;
+  const next = idx + direction;
+  return next >= 0 && next < dates.length ? dates[next] : null;
+}
 export function monthDays(d: Date) {
   const first = new Date(d.getFullYear(), d.getMonth(), 1, 12);
   const count = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();

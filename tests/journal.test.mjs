@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { collectQuotes, dateKey, extractSentences, inks, inkWash, monthDays, newEntry, resolveHighlightRange, updateHighlightOnBodyEdit, yearMetrics, words } from '../src/lib/journal.ts';
+import { adjacentWrittenDate, collectQuotes, dateKey, extractSentences, inks, inkWash, monthDays, newEntry, resolveHighlightRange, updateHighlightOnBodyEdit, yearMetrics, words } from '../src/lib/journal.ts';
 
 test('calendar aligns Sunday-first and handles leap years', () => {
   const feb = monthDays(new Date(2024, 1, 12, 12));
@@ -77,5 +77,18 @@ test('resolveHighlightRange and updateHighlightOnBodyEdit track edits and clear 
   const cleared = updateHighlightOnBodyEdit(body, 'First line.  Third line.', range);
   assert.equal(cleared.highlightQuote, undefined);
   assert.equal(cleared.highlightRange, undefined);
+});
+
+test('adjacentWrittenDate skips blank days within the active month', () => {
+  const entries = [
+    newEntry('2026-11-30'),
+    newEntry('2026-12-03'),
+    newEntry('2026-12-10'),
+    newEntry('2026-12-22'),
+  ];
+  assert.equal(adjacentWrittenDate(entries, '2026-12', '2026-12-10', -1), '2026-12-03');
+  assert.equal(adjacentWrittenDate(entries, '2026-12', '2026-12-10', 1), '2026-12-22');
+  assert.equal(adjacentWrittenDate(entries, '2026-12', '2026-12-03', -1), null);
+  assert.equal(adjacentWrittenDate(entries, '2026-12', '2026-12-22', 1), null);
 });
 
