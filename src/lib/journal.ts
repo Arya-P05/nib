@@ -183,6 +183,90 @@ export function monthDays(d: Date) {
   const count = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
   return { offset: first.getDay(), days: Array.from({length: count}, (_,i) => dateKey(new Date(d.getFullYear(),d.getMonth(),i+1,12))) };
 }
+export type SearchHit = {
+  key: string;
+  entry: Entry;
+  kind: 'written' | 'voice';
+  voiceMemo?: VoiceMemo;
+  snippet: string;
+  matchStart: number;
+  matchEnd: number;
+};
+export function extractMatchSnippet(
+  text: string,
+  query: string,
+  maxLen = 132
+): { snippet: string; matchStart: number; matchEnd: number } | null {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  const q = query.trim().toLowerCase();
+  if (!clean || !q) return null;
+  const idx = clean.toLowerCase().indexOf(q);
+  if (idx < 0) return null;
+  if (clean.length <= maxLen) {
+    return { snippet: clean, matchStart: idx, matchEnd: idx + q.length };
+  }
+  const before = Math.floor((maxLen - q.length) * 0.35);
+  let start = Math.max(0, idx - before);
+  if (start > 0) {
+    const space = clean.indexOf(' ', start);
+    if (space > start && space < idx) start = space + 1;
+  }
+  let end = Math.min(clean.length, start + maxLen);
+  if (end < clean.length) {
+    const lastSpace = clean.lastIndexOf(' ', end);
+    if (lastSpace > idx + q.length) end = lastSpace;
+  }
+  const prefix = start > 0 ? '…' : '';
+  const suffix = end < clean.length ? '…' : '';
+  const snippet = prefix + clean.slice(start, end) + suffix;
+  const matchStart = prefix.length + (idx - start);
+  return { snippet, matchStart, matchEnd: matchStart + q.length };
+}
+export function searchJournalEntries(entries: Entry[], query: string): SearchHit[] {
+  const q = query.trim().toLowerCase();
+  if (!q) {
+    return entries.map((entry) => ({
+      key: `${entry.id}:written`,
+      entry,
+      kind: 'written',
+      snippet: entry.body.replace(/\s+/g, ' ').trim().slice(0, 140),
+      matchStart: -1,
+      matchEnd: -1,
+    }));
+  }
+  const hits: SearchHit[] = [];
+  for (const entry of entries) {
+    const writtenText = [entry.title, entry.body, entry.locationLabel ?? '', ...entry.tags].join(' ').toLowerCase();
+    const writtenMatched = writtenText.includes(q);
+    if (writtenMatched) {
+      const bodyMatch = extractMatchSnippet(entry.body, q);
+      hits.push({
+        key: `${entry.id}:written`,
+        entry,
+        kind: 'written',
+        snippet: bodyMatch ? bodyMatch.snippet : entry.body.replace(/\s+/g, ' ').trim().slice(0, 140),
+        matchStart: bodyMatch ? bodyMatch.matchStart : -1,
+        matchEnd: bodyMatch ? bodyMatch.matchEnd : -1,
+      });
+    }
+    for (const memo of entry.voiceMemos) {
+      if (!memo.transcript) continue;
+      const voiceMatch = extractMatchSnippet(memo.transcript, q);
+      if (voiceMatch) {
+        hits.push({
+          key: `${entry.id}:voice:${memo.id}`,
+          entry,
+          kind: 'voice',
+          voiceMemo: memo,
+          snippet: voiceMatch.snippet,
+          matchStart: voiceMatch.matchStart,
+          matchEnd: voiceMatch.matchEnd,
+        });
+      }
+    }
+  }
+  return hits;
+}
 export function collectQuotes(list: Entry[]): string[] {
   const raw = list.flatMap((e) => [e.highlightQuote ?? '', ...e.body.split(/\n+/)]);
   return [...new Set(raw.map((s) => s.trim()).filter(Boolean))];

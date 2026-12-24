@@ -66,17 +66,35 @@ function entrySnapshot(e: Entry) {
 }
 
 export default function ComposeRoute() {
-  const params = useLocalSearchParams<{ date?: string; entryId?: string }>();
+  const params = useLocalSearchParams<{ date?: string; entryId?: string; memoId?: string; highlightQuery?: string }>();
   const { entries, ready } = useJournal();
   if (!ready) return null;
   const existing = entries.find((e) => e.id === params.entryId);
   const initial = existing ?? newEntry(/^\d{4}-\d{2}-\d{2}$/.test(params.date ?? '') ? params.date! : today());
-  return <Composer key={params.entryId ?? params.date ?? 'today'} initial={initial} initiallyPersisted={Boolean(existing)} />;
+  return (
+    <Composer
+      key={params.entryId ?? params.date ?? 'today'}
+      initial={initial}
+      initiallyPersisted={Boolean(existing)}
+      initialMemoId={params.memoId}
+      initialHighlightQuery={params.highlightQuery}
+    />
+  );
 }
 
 type Panel = 'record' | 'tags' | 'location' | 'menu' | 'confirmDelete' | null;
 
-function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPersisted: boolean }) {
+function Composer({
+  initial,
+  initiallyPersisted,
+  initialMemoId,
+  initialHighlightQuery,
+}: {
+  initial: Entry;
+  initiallyPersisted: boolean;
+  initialMemoId?: string;
+  initialHighlightQuery?: string;
+}) {
   const { save, remove } = useJournal();
   const insets = useSafeAreaInsets();
   const keyboardHeight = useKeyboardHeight();
@@ -306,6 +324,12 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
     });
   }, []);
 
+  useEffect(() => {
+    if (initialMemoId) {
+      scrollToMedia();
+    }
+  }, [initialMemoId, scrollToMedia]);
+
   async function photo() {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.85 });
@@ -520,6 +544,8 @@ function Composer({ initial, initiallyPersisted }: { initial: Entry; initiallyPe
                   key={v.id}
                   memo={v}
                   ink={entry.moodInk}
+                  initialExpanded={v.id === initialMemoId}
+                  highlightQuery={v.id === initialMemoId ? initialHighlightQuery : undefined}
                   onChange={(next) => setEntry((e) => ({ ...e, voiceMemos: e.voiceMemos.map((m) => (m.id === v.id ? next : m)) }))}
                   onRemove={() => setEntry((e) => ({ ...e, voiceMemos: e.voiceMemos.filter((m) => m.id !== v.id) }))}
                 />

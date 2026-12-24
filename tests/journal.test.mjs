@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { adjacentWrittenDate, collectQuotes, dateKey, extractSentences, inks, inkWash, monthDays, newEntry, resolveHighlightRange, updateHighlightOnBodyEdit, yearMetrics, words } from '../src/lib/journal.ts';
+import { adjacentWrittenDate, collectQuotes, dateKey, extractMatchSnippet, extractSentences, formatDurationMs, inks, inkWash, monthDays, newEntry, resolveHighlightRange, searchJournalEntries, updateHighlightOnBodyEdit, yearMetrics, words } from '../src/lib/journal.ts';
 
 test('calendar aligns Sunday-first and handles leap years', () => {
   const feb = monthDays(new Date(2024, 1, 12, 12));
@@ -90,5 +90,41 @@ test('adjacentWrittenDate skips blank days within the active month', () => {
   assert.equal(adjacentWrittenDate(entries, '2026-12', '2026-12-10', 1), '2026-12-22');
   assert.equal(adjacentWrittenDate(entries, '2026-12', '2026-12-03', -1), null);
   assert.equal(adjacentWrittenDate(entries, '2026-12', '2026-12-22', 1), null);
+});
+
+test('searchJournalEntries indexes spoken voice memo transcripts alongside written entries', () => {
+  const written = {
+    ...newEntry('2026-12-20'),
+    moodInk: 'emerald',
+    title: 'Rain on the train',
+    body: 'Left the office just after seven and took a rainy walk to the Caltrain station.',
+  };
+  const spoken = {
+    ...newEntry('2026-12-22'),
+    moodInk: 'cobalt',
+    title: 'Late coffee before the flight',
+    body: 'Packed almost everything except the book I want to read.',
+    voiceMemos: [
+      {
+        id: 'vm-1',
+        uri: 'data:audio/webm;base64,AA==',
+        durationMs: 42000,
+        waveform: Array(22).fill(0.5),
+        caption: 'Voice memo · "note to self for Jan"',
+        transcript: 'Took a rainy walk down 24th after packing. Remember to leave the first week of January completely unscheduled.',
+        transcriptStatus: 'ready',
+      },
+    ],
+  };
+
+  const hits = searchJournalEntries([written, spoken], 'rainy walk');
+  assert.equal(hits.length, 2);
+  assert.equal(hits[0].kind, 'written');
+  assert.equal(hits[0].snippet.slice(hits[0].matchStart, hits[0].matchEnd).toLowerCase(), 'rainy walk');
+  assert.equal(hits[1].kind, 'voice');
+  assert.equal(hits[1].voiceMemo?.id, 'vm-1');
+  assert.equal(hits[1].snippet.slice(hits[1].matchStart, hits[1].matchEnd).toLowerCase(), 'rainy walk');
+  assert.equal(formatDurationMs(42000), '0:42');
+  assert.equal(extractMatchSnippet('Nothing matches here.', 'rainy walk'), null);
 });
 
