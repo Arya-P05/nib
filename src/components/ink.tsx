@@ -1,5 +1,5 @@
 import React from 'react';
-import { Animated, Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Platform, Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path, Circle, Rect, G } from 'react-native-svg';
 import { charcoal, inkKeys, inks } from '../lib/journal';
 import { inkEase, useReducedMotion } from './motion';
@@ -142,7 +142,17 @@ export function Action({
   );
 }
 
-const AnimatedPath = Animated.createAnimatedComponent(Path);
+const WebSafePath = React.forwardRef<Path, React.ComponentProps<typeof Path>>(function WebSafePath(
+  props,
+  ref,
+) {
+  const { collapsable: _collapsable, ...rest } = props as React.ComponentProps<typeof Path> & {
+    collapsable?: boolean;
+  };
+  return <Path ref={ref} {...rest} />;
+});
+
+const AnimatedPath = Animated.createAnimatedComponent(Platform.OS === 'web' ? WebSafePath : Path);
 const digits: Record<string, string> = {
   '0': 'M 18 4 L 30 10 L 34 32 L 28 54 L 16 60 L 5 52 L 3 28 L 8 10 Z',
   '1': 'M 7 15 L 19 4 L 18 59',
