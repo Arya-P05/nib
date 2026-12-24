@@ -6,6 +6,7 @@ A quiet, paper-first mobile journaling app built on a hand-drawn felt-tip sketch
 
 ## Quick links
 
+- **Ethos:** [ETHOS.md](ETHOS.md)
 - **App specification:** [mockups/SPEC.md](mockups/SPEC.md)
 - **Design system guide:** [design-system/DESIGN-SYSTEM.md](design-system/DESIGN-SYSTEM.md)
 - **Design tokens:** [design-system/tokens.css](design-system/tokens.css) · [design-system/tokens.json](design-system/tokens.json)
@@ -15,6 +16,7 @@ A quiet, paper-first mobile journaling app built on a hand-drawn felt-tip sketch
 ```text
 nib/
 ├── README.md
+├── ETHOS.md                          # Product philosophy & design principles
 ├── design-system/
 │   ├── DESIGN-SYSTEM.md              # Palette, typography, stroke, motion & component spec
 │   ├── tokens.css                    # Two-layer CSS custom properties (primitives -> semantic)
